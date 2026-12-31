@@ -1,0 +1,1 @@
+<Project><PropertyGroup Condition="'$(MSBuildProjectName)'=='BeatGamesCasino'"><BaseIntermediateOutputPath>build/obj/</BaseIntermediateOutputPath></PropertyGroup></Project>

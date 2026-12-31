@@ -1,0 +1,10 @@
+bin/
+obj/
+build/*
+!build/bundle/
+unity/Library/
+unity/Temp/
+unity/Logs/
+unity/UserSettings/
+*.zip
+private/

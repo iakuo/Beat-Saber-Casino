@@ -1,0 +1,36 @@
+<settings-container xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:noNamespaceSchemaLocation='https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+  <toggle-setting text='Walk-in animation' value='walk' apply-on-change='true' hover-hint='Turn off for a quick fade if movement makes you queasy'></toggle-setting>
+  <toggle-setting text='Drain spin' value='drain' apply-on-change='true' hover-hint='For whoever finds it. Turn off for a quick fade if spinning makes you queasy'></toggle-setting>
+  <toggle-setting text='Auto run' value='run' apply-on-change='true' hover-hint='Always run. Off means you run while the left stick is pressed in'></toggle-setting>
+  <dropdown-list-setting text='Daily gambling limit' value='limit' options='limits' apply-on-change='true' hover-hint='Once you have bet this much in a day, betting locks until tomorrow. Raising it after you have started gambling also waits until tomorrow'></dropdown-list-setting>
+  <toggle-setting text='Snap turning' value='snap' apply-on-change='true' hover-hint='Off means smooth turning'></toggle-setting>
+  <slider-setting text='Smooth turning speed' value='turn' min='30' max='360' increment='10' formatter='degrees' apply-on-change='true' hover-hint='How fast the right stick turns you. Only used when snap turning is off'></slider-setting>
+  <toggle-setting text='Richer lighting' value='richlight' apply-on-change='true' hover-hint='Neon light in your note colors, a glossy floor and color haze inside the casino'></toggle-setting>
+  <toggle-setting text='Graphics: shadows' value='shadows' apply-on-change='true' hover-hint='Lamps throw real shadows. Costs some performance'></toggle-setting>
+  <toggle-setting text='Graphics: deeper lighting' value='deep' apply-on-change='true' hover-hint='Stronger lamps, darker corners, and neon that colors what stands next to it'></toggle-setting>
+  <toggle-setting text='Graphics: volumetric light beams' value='beams' apply-on-change='true' hover-hint='Visible light under the lamps'></toggle-setting>
+  <toggle-setting text='Graphics: fog' value='fog' apply-on-change='true' hover-hint='A thin colored mist over the floor'></toggle-setting>
+  <toggle-setting text='Graphics: Beat Saber extras' value='extras' apply-on-change='true' hover-hint='Note lanes, sabers, light rings and lasers around the hall'></toggle-setting>
+  <toggle-setting text='Party item view effects' value='partyview' apply-on-change='true' hover-hint='What the party items in the restroom do to your view. Off is best if you get motion sick'></toggle-setting>
+  <toggle-setting text='Comfort vignette' value='vignette' apply-on-change='true' hover-hint='Darkens the edges of your view while walking'></toggle-setting>
+  <slider-setting text='Walking speed' value='speed' min='1' max='4' increment='0.2' apply-on-change='true'></slider-setting>
+  <slider-setting text='Casino ambience' value='ambience' min='0' max='1' increment='0.05' apply-on-change='true'></slider-setting>
+  <slider-setting text='Casino effects' value='effects' min='0' max='1' increment='0.05' apply-on-change='true'></slider-setting>
+  <toggle-setting text='Music from my maps' value='music' apply-on-change='true' hover-hint='Plays songs from your installed maps inside the casino. The menu music is muted meanwhile and carries on when you leave'></toggle-setting>
+  <slider-setting text='Music volume' value='musicvolume' min='0' max='1' increment='0.05' formatter='percent' apply-on-change='true'></slider-setting>
+  <toggle-setting text='Shuffle music' value='shuffle' apply-on-change='true' hover-hint='Off plays your maps in folder order'></toggle-setting>
+  <toggle-setting text='See other players' value='multiplayer' apply-on-change='true' hover-hint='In a multiplayer lobby, share your casino avatar and see others with the mod'></toggle-setting>
+  <toggle-setting text='Join the open casino lobby' value='open' apply-on-change='true' hover-hint='Meet anyone else who has the mod while you are in the casino. They see your Steam name, avatar and Bloqs'></toggle-setting>
+  <toggle-setting text='Join the global leaderboard' value='global' apply-on-change='true' hover-hint='Lists your Steam name and Bloqs for everyone with the mod. Turning it off removes you'></toggle-setting>
+  <toggle-setting text='Voice chat' value='voice' apply-on-change='true' hover-hint='Talk with others inside the casino. In the open lobby that includes strangers. Your microphone is only on while you are inside'></toggle-setting>
+  <toggle-setting text='Mute my microphone' value='micmuted' apply-on-change='true' hover-hint='You still hear others'></toggle-setting>
+  <dropdown-list-setting text='Microphone' value='mic' options='mics' apply-on-change='true' hover-hint='Restart the game to list a device you just plugged in'></dropdown-list-setting>
+  <dropdown-list-setting text='Voice output' value='output' options='outputs' apply-on-change='true' hover-hint='Default plays voices together with the game'></dropdown-list-setting>
+  <slider-setting text='Voice volume' value='voicevolume' min='0' max='2' increment='0.1' formatter='percent' apply-on-change='true'></slider-setting>
+  <toggle-setting text='Beat Saber avatars' value='avatars' apply-on-change='true' hover-hint='Show players as the avatar they made in Beat Saber, and send yours'></toggle-setting>
+  <toggle-setting text='Discord status' value='discord' apply-on-change='true' hover-hint='Show the casino on your Discord profile while you are inside. Needs bsrpc or DiscordCore'></toggle-setting>
+  <dropdown-list-setting text='Counter color' value='color' options='colors' apply-on-change='true' hover-hint='Color of the Casino Bloqs counter in Counters+'></dropdown-list-setting>
+  <color-setting text='Custom counter color' value='custom' apply-on-change='true' hover-hint='Used when Counter color is Custom'></color-setting>
+  <toggle-setting text='Counter: combo and misses' value='showcombo' apply-on-change='true'></toggle-setting>
+  <toggle-setting text='Counter: modifiers' value='showmods' apply-on-change='true' hover-hint='Shows what each modifier adds or takes'></toggle-setting>
+</settings-container>
