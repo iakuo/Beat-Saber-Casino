@@ -211,3 +211,6 @@ Needs the .NET SDK and Beat Saber 1.40.8 with BSIPA, BSML and SiraUtil. No game 
 The mod ends up in `build/plugin`. `build/bundle/casino` holds the shaders, sounds and textures, built from `unity/` with Unity 2022.3.22f1. `(cd tests && dotnet run -c Release)` runs the unit tests.
 
 The key that seals wallets is not in this repository. Your own build uses the stand-in from `tools/Private.default.cs`, so it can't open a wallet made by the released mod, and the released mod can't open yours. Keep a copy of `UserData/BeatGamesCasino.wallet` before you try one.
+
+
+**Made with AI and extensively tested to make sure there was no bugs and things worked as intended**
