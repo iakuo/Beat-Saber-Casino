@@ -93,7 +93,7 @@ namespace BeatGamesCasino
             if (music != null) try { if (on) music.FadeOut(1); else music.CrossfadeToDefault(); } catch (Exception e) { Plugin.Log.Debug("menu music: " + e.Message); } Bank.Save();
         }
         void Transition(GameScenesManager.SceneTransitionType type, float duration) { if (Casino != null) { Casino.ForceExit(); Casino.Music.Stop(); Hush(); } Lasers(true); Grips(true); net.Pause(); Bank.Save(); Doze(true); }
-        public void Dispose() { scenes.transitionDidStartEvent -= Transition; try { if (BSMLSettings.Instance != null) BSMLSettings.Instance.RemoveSettingsMenu(menu); } catch (Exception) { } if (Casino != null) { Casino.ForceExit(); Hush(); UnityEngine.Object.Destroy(Casino.gameObject); } foreach (var g in pile) if (g != null) g.SetActive(true); if (runAction != null) runAction.Dispose(); Bank.Save(); }
+        public void Dispose() { scenes.transitionDidStartEvent -= Transition; try { if (BSMLSettings.Instance != null) BSMLSettings.Instance.RemoveSettingsMenu(menu); } catch (Exception) { } if (Casino != null) { Casino.ForceExit(); Hush(); UnityEngine.Object.Destroy(Casino.gameObject); } foreach (var g in pile) if (g != null) g.SetActive(true); foreach (var t in palm) if (t != null) UnityEngine.Object.Destroy(t.gameObject); if (runAction != null) runAction.Dispose(); Bank.Save(); }
 
         // ---- ICasinoHost
         bool Fpfc { get { return fpfc != null && fpfc.Enabled; } }
@@ -110,6 +110,22 @@ namespace BeatGamesCasino
             var c = i == 0 ? left : right; if (c != null && c.active) return c; var p = Pointer(); if (p == null || ptrHands[i] == null) return null; c = ptrHands[i].GetValue(p) as VRController; return c != null && c.active ? c : null;
         }
         public Transform Hand(int i) { if (Fpfc) return i == 1 ? head : null; var c = Ctl(i); if (c == null) return null; return c.viewAnchorTransform != null ? c.viewAnchorTransform : c.transform; }
+        static readonly System.Reflection.FieldInfo helperOf = typeof(VRController).GetField("_vrPlatformHelper", Priv); readonly Transform[] palm = new Transform[2];
+#if NEWGAME
+        static int Index(VRController c) { return c.nodeIndex; }
+#else
+        static int Index(VRController c) { return c.nodeIdx; }
+#endif
+        /// <summary>
+        /// The hand as the headset sees it, turned the way the game does for this kind of controller before anybody's settings. The game's controller settings and mods like
+        /// EasyOffset change the controller object, so this asks the headset instead of the controller.
+        /// </summary>
+        public Transform Palm(int i)
+        {
+            var c = Fpfc ? null : Ctl(i); var h = c != null && helperOf != null ? helperOf.GetValue(c) as IVRPlatformHelper : null; if (h == null) return Hand(i); Vector3 p; Quaternion q; if (!h.GetNodePose(c.node, Index(c), out p, out q)) return palm[i] != null ? palm[i] : Hand(i);
+            Pose o; if (!h.TryGetPoseOffsetForNode(c.node, out o)) o = Pose.identity; if (c.node == UnityEngine.XR.XRNode.LeftHand) o = new Pose(new Vector3(-o.position.x, o.position.y, o.position.z), new Quaternion(o.rotation.x, -o.rotation.y, -o.rotation.z, o.rotation.w)); // the game keeps it for the right hand
+            var up = c.transform.parent; if (palm[i] == null) palm[i] = new GameObject("BeatGamesCasino palm").transform; if (palm[i].parent != up) palm[i].SetParent(up, false); palm[i].localPosition = p + q * o.position; palm[i].localRotation = q * o.rotation; return palm[i];
+        }
         public bool Trigger(int i) { if (Fpfc) return i == 1 && Input.GetMouseButton(0); var c = Ctl(i); return c != null && c.triggerValue > .7f; }
         public Vector2 Stick(int i) { if (Fpfc) return i != 0 ? Vector2.zero : new Vector2((Input.GetKey(KeyCode.D) ? 1 : 0) - (Input.GetKey(KeyCode.A) ? 1 : 0), (Input.GetKey(KeyCode.W) ? 1 : 0) - (Input.GetKey(KeyCode.S) ? 1 : 0)); var c = Ctl(i); return c != null ? c.thumbstick : Vector2.zero; }
         /// <summary>Played with a mouse, without a headset.</summary>

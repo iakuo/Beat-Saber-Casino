@@ -10,6 +10,7 @@ namespace BeatGamesCasino
     {
         Transform Head { get; }
         Transform Hand(int i);            // 0 left, 1 right
+        Transform Palm(int i);            // the same hand as it is really held, without the player's own controller settings
         bool Trigger(int i);
         Vector2 Stick(int i);
         bool Mouse { get; }               // played with a mouse, so the head is the only hand

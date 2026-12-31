@@ -55,6 +55,14 @@ public partial class PreviewHost
         }
     }
 
+    // A player whose controller settings twist the hands: avatars show the real hands, sabers follow the settings.
+    IEnumerator Palms(CasinoSettings set)
+    {
+        set.WalkAnimation = false; c.Enter(); while (c.Moving) yield return null; palms = new Transform[2]; for (int i = 0; i < 2; i++) { palms[i] = new GameObject("p" + i).transform; palms[i].SetParent(rig, false); palms[i].localPosition = new Vector3(i == 0 ? -.25f : .25f, 1.2f, .3f); var h = Hand(i); h.localPosition = palms[i].localPosition + new Vector3(.03f, -.02f, .14f); h.localRotation = Quaternion.Euler(33, 26, 129); }
+        Func<int, bool, bool> same = (i, real) => { var s = c.Snapshot(); var t = real ? palms[i] : Hand(i); Quaternion q = Quaternion.Inverse(c.Hall.rotation) * t.rotation; return ((i == 0 ? s.L : s.R) - c.Hall.InverseTransformPoint(t.position)).magnitude < .002f && Quaternion.Angle(i == 0 ? s.Lr : s.Rr, q) < .5f; };
+        yield return null; Ok(same(0, true) && same(1, true), "others see the hands as they are held"); set.MonkeFound = set.Monke = true; yield return null; yield return null; c.UseArena(true); while (c.Moving) yield return null; yield return null; Ok(same(0, true) && same(1, true), "also in the forest"); c.SetBlades(true); yield return null; yield return null; Ok(same(0, false) && same(1, false), "with sabers they see where the sabers point"); c.SetBlades(false); yield return null; Ok(same(0, true), "and bare hands again after it");
+    }
+
     IEnumerator Man(CasinoSettings set)
     {
         c.Enter(); while (c.Moving) yield return null; var m = c.Toss; HeadTo(new Vector3(4.6f, 0, 24.2f)); yield return new WaitForSeconds(.5f); Vector3 at = m.transform.localPosition; Shot("man0", at + new Vector3(-1.6f, 1.5f, -1.9f), at + Vector3.up * .95f, 60);

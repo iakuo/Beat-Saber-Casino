@@ -41,7 +41,7 @@ namespace BeatGamesCasino
             if (Moving || !Set.Multiplayer || remotes.Count == 0) { mine[0].Reset(); mine[1].Reset(); return; } float dt = Time.deltaTime; Vector3 head = HeadLocal(Hall); bool turning = Mathf.Abs(Host.Stick(1).x) > .2f;
             for (int i = 0; i < 2; i++)
             {
-                var h = Host.Hand(i); if (h == null) continue; Vector3 p = Hall.InverseTransformPoint(h.position); if (turning) mine[i].Reset(); mine[i].Tick(p - head, dt);
+                var h = Host.Palm(i); if (h == null) continue; Vector3 p = Hall.InverseTransformPoint(h.position); if (turning) mine[i].Reset(); mine[i].Tick(p - head, dt);
                 foreach (var r in remotes.Values)
                 {
                     if (!r.Shown) continue; for (int k = 0; k < 2; k++)
@@ -68,7 +68,7 @@ namespace BeatGamesCasino
         void RemoteDap(Remote r, int[] d)
         {
             if (d.Length < 4 || Time.time < r.NextDap) return; r.NextDap = Time.time + .25f; var at = new Vector3(d[0], d[1], d[2]) / 1000f; if ((at - HeadLocal(Hall)).sqrMagnitude > 144 || (at - r.State.H).sqrMagnitude > 4) return; // too far to notice, or not where that player is
-            if (!Clap(at, Mathf.Clamp(d[3] / 100f, DapSpeed, 6), r, true)) return; for (int i = 0; i < 2; i++) { var h = Host.Hand(i); if (h != null && (Hall.InverseTransformPoint(h.position) - at).sqrMagnitude < .45f * .45f) Host.Buzz(i, 1, .12f); }
+            if (!Clap(at, Mathf.Clamp(d[3] / 100f, DapSpeed, 6), r, true)) return; for (int i = 0; i < 2; i++) { var h = Host.Palm(i); if (h != null && (Hall.InverseTransformPoint(h.position) - at).sqrMagnitude < .45f * .45f) Host.Buzz(i, 1, .12f); }
         }
     }
 }
