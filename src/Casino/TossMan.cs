@@ -2,6 +2,10 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+#if NEWGAME
+using PhysicMaterial = UnityEngine.PhysicsMaterial; using PhysicMaterialCombine = UnityEngine.PhysicsMaterialCombine;
+#endif
+
 namespace BeatGamesCasino
 {
     /// <summary>Tells the toss man when something bumps into one of his bones.</summary>

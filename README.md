@@ -133,7 +133,7 @@ The casino's red and blue follow your note colors when you override the default 
 
 Everyone needs the casino mod. Players without it are unaffected.
 
-**Same version only:** you only meet players on exactly the same version of the mod. Each version has its own open lobbies and lobby list, and in the game's own
+**Same version only:** you only meet players on the same version of the mod (1.11.0 and 1.11.1 can meet each other). Each version has its own open lobbies and lobby list, and in the game's own
 lobbies and Multiplayer+ rooms, other versions don't see each other in the casino. 1.6.0 also can't meet anything older. If someone is missing, compare versions first.
 
 | Where you meet | Avatars, names, Bloqs | Each other's games |
@@ -191,6 +191,8 @@ Turn off "See other players" to share nothing anywhere.
 - Contributors: [iakuo](https://github.com/iakuo), [Darken6088](https://github.com/Darken6088)
 - Casino ambience: ["Amsterdam casino"](https://commons.wikimedia.org/wiki/File:Amsterdam_casino_-_SoundCloud_-_Dirk-Jan_Hanegraaff.ogg)
   by Dirk-Jan Hanegraaff, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Trimmed, looped and level-adjusted.
+- Other ambience, all CC0 from OpenGameArt: ["Crickets Ambient Noise"](https://opengameart.org/content/crickets-ambient-noise-loopable) by Wolfgang_,
+  ["wind whoosh loop"](https://opengameart.org/content/wind-whoosh-loop) by SketchMan3 and ["Loopable Dungeon Ambience"](https://opengameart.org/content/loopable-dungeon-ambience) by JaggedStone
 - Slot machine coins, clunks and distant machines: ["WWS PokerMacine"](https://commons.wikimedia.org/wiki/File:WWS_PokerMacine.ogg) by Work With Sounds / Werstas,
   recorded by Sami Laaksonen, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cut, cleaned and mixed with other sounds.
 - Cards, chips, dice, doors, footsteps, coins: Kenney "Casino Audio" and "50 RPG Sound Effects" (CC0).

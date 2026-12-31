@@ -73,7 +73,7 @@ namespace BeatGamesCasino
         [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Explicit)] struct Bits { [System.Runtime.InteropServices.FieldOffset(0)] public float F; [System.Runtime.InteropServices.FieldOffset(0)] public uint U; }
         static float Put(float f, ulong d) { var b = new Bits { F = f }; b.U = b.U & ~255u | (uint)(d & 255); return b.F; }
         static ulong Get(float f) { return new Bits { F = f }.U & 255; }
-        static readonly uint Salt = 0x5A17C3u ^ ((uint)Plugin.Release.Major << 20 | (uint)Plugin.Release.Minor << 10 | (uint)Plugin.Release.Build) * 40503u; // a balance from another version fails the check
+        static readonly uint Salt = 0x5A17C3u ^ ((uint)Plugin.Meets.Major << 20 | (uint)Plugin.Meets.Minor << 10 | (uint)Plugin.Meets.Build) * 40503u; // a balance from another version fails the check
         static uint Check(int notes) { return unchecked(((uint)notes ^ Salt) * 2654435761u) >> 15; } // 17 bits
         /// <summary>Someone without this mod has random digits here, so a balance counts only with a right check and three times in a row.</summary>
         static int Learn(Purse q, Vector3 h, Vector3 l, Vector3 r)

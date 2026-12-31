@@ -6,6 +6,10 @@ using BeatGamesCasino.Logic;
 using TMPro;
 using UnityEngine;
 
+#if NEWGAME
+using PhysicMaterial = UnityEngine.PhysicsMaterial; using PhysicMaterialCombine = UnityEngine.PhysicsMaterialCombine;
+#endif
+
 namespace BeatGamesCasino
 {
     public class BlackjackTable : CardTable

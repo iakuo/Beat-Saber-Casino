@@ -47,7 +47,7 @@ namespace BeatGamesCasino
         void Swing(float dt)
         {
             if (ape == null) ape = new GorillaLocomotion(() => Host.Head.position, i => { var t = Host.Hand(i); return t != null ? Reach(t) : (Vector3?)null; }, d => { Vector3 was = Host.Head.position; Shift(d); return Host.Head.position - was; }, Bump, (Vector3 f, Vector3 way, float len, out RaycastHit hit) => Bump(f, 0, way, len, out hit));
-            dt = Mathf.Max(dt, .001f); if (!monkeOn) { monkeOn = true; tall = low = Low; clearAt = -9; KeepOut(); ape.InitializeValues(); } else KeepOut();
+            ape.Base = Hall.position.y + (InArena ? Playground.Y : InPit ? Pit.Y + Pit.Deep : 0); dt = Mathf.Max(dt, .001f); if (!monkeOn) { monkeOn = true; tall = low = Low; clearAt = -9; KeepOut(); ape.InitializeValues(); } else KeepOut();
             if (low != Low) tall = low = Low; float full = Mathf.Max(low, Host.Head.position.y - Hall.position.y - rigY), up = Host.Stick(0).y; bool lift = Mathf.Abs(up) > .6f; if (lift) tall = Mathf.Clamp(tall + up * dt * 1.1f, low, full); tall = Mathf.Min(tall, full);
             if (rising) { ape.Velocity.y = Mathf.Min(8.5f, Mathf.Max(ape.Velocity.y, 0) + (Pull + 16) * dt); if (!(ape.Touching[0] || ape.Touching[1])) airUntil = Mathf.Max(airUntil, Time.time + .05f); } if (fling > 0) { ape.Velocity.y = fling; fling = 0; airUntil = Time.time + .25f; } // a mushroom: the hands let go for a moment
             // through the air, as the physics engine does it for the original

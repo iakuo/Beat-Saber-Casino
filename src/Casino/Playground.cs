@@ -17,7 +17,8 @@ namespace BeatGamesCasino
         public const float Y = -60, Z = 16, HX = 30, HZ = 30, H = 22; public const int Event = 252; public static readonly Vector3 Start = new Vector3(0, 0, Z + HZ - 3.2f), Gate = new Vector3(9.65f, 0, .36f);
         /// <summary>One room of Monke Land. They stand far apart in a row, and only the one you are in exists for the eye.</summary>
         public class Zone { public string Name; public Vector3 Mid, Start; public float HX, HZ, H; public Vector3 Clamp(Vector3 to) { to.x = Mathf.Clamp(to.x, Mid.x - HX + .3f, Mid.x + HX - .3f); to.z = Mathf.Clamp(to.z, Mid.z - HZ + .3f, Mid.z + HZ - .3f); return to; } }
-        public const int Forest = 0, Canyon = 1, Cave = 2, Club = 3, Run = 4;
+        public const int Forest = 0, Canyon = 1, Cave = 2, Club = 3, Run = 4; /// <summary>What each room sounds like. The club has its song.</summary>
+        public static readonly string[] Loops = { "ambience_forest", "ambience_wind", "ambience_cave", "", "ambience_wind" };
         public static readonly Zone[] Zones = {
             new Zone { Name = "FOREST", Mid = new Vector3(0, Y, Z), Start = new Vector3(0, 0, HZ - 3.2f), HX = HX, HZ = HZ, H = H }, new Zone { Name = "BLOQ CANYON", Mid = new Vector3(0, Y, 116), Start = new Vector3(0, 0, 29), HX = 24, HZ = 34, H = 30 }, new Zone { Name = "CRYSTAL CAVE", Mid = new Vector3(0, Y, 216), Start = new Vector3(0, 0, 16), HX = 31, HZ = 31, H = 18 },
             new Zone { Name = "CLUB 25F", Mid = new Vector3(0, Y, 296), Start = new Vector3(0, 0, 11), HX = 12, HZ = 15, H = 8.5f }, new Zone { Name = "BOMB RUN", Mid = new Vector3(0, Y, 376), Start = new Vector3(0, 17, 11.4f), HX = 21, HZ = 21, H = 27 } };

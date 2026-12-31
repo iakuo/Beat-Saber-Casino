@@ -181,6 +181,13 @@ namespace BeatGamesCasino
         }
         public static void Stop(ref AudioSource s) { if (s != null) { s.loop = false; s.Stop(); } s = null; }
         public void StopAll() { foreach (var s in pool) if (s != null) { s.loop = false; s.Stop(); } foreach (var s in far) if (s != null) s.Stop(); }
-        public void Tick(bool inside) { AmbFade = Mathf.MoveTowards(AmbFade, inside ? 1 : 0, Time.deltaTime * .8f); if (amb.clip == null) return; amb.volume = AmbFade * set.AmbienceVolume * host.Volume; if (AmbFade > 0 && !amb.isPlaying) amb.Play(); else if (AmbFade <= 0 && amb.isPlaying) amb.Stop(); }
+        /// <summary>The loop of the place you are in. A new place fades the old loop out first. An empty name is silence.</summary>
+        public void Tick(bool inside, string loop = "ambience")
+        {
+            if (inside && loop != playing) { if (AmbFade <= 0 || amb.clip == null) { amb.Stop(); playing = loop; amb.clip = loop == "" ? null : Kit.Sound(loop); AmbFade = 0; } else inside = false; }
+            AmbFade = Mathf.MoveTowards(AmbFade, inside ? 1 : 0, Time.deltaTime * .8f); if (amb.clip == null) return; amb.volume = AmbFade * set.AmbienceVolume * host.Volume; if (AmbFade > 0 && !amb.isPlaying) amb.Play(); else if (AmbFade <= 0 && amb.isPlaying) amb.Stop();
+        }
+        string playing = "ambience"; /// <summary>What is heard now, for the checks.</summary>
+        public string Loop { get { return amb.isPlaying && amb.clip != null ? amb.clip.name : ""; } }
     }
 }

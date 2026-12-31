@@ -3,13 +3,19 @@ using LiteNetLib.Utils;
 using UnityEngine;
 using Zenject;
 
+#if NEWGAME
+using NetPlayer = IBeatSaberConnectedPlayer; using NetSession = IBeatSaberMultiplayerSessionManager; using NetChannel = NetworkMessageType;
+#else
+using NetPlayer = IConnectedPlayer; using NetSession = IMultiplayerSessionManager; using NetChannel = MultiplayerSessionManager.MessageType;
+#endif
+
 namespace BeatGamesCasino
 {
     /// <summary>Shares casino presence with other lobby players who have the mod. Players without it skip these packets.</summary>
-    internal class CasinoNet : ICasinoNet, INetworkPacketSubSerializer<IConnectedPlayer>, IInitializable, ITickable, IDisposable
+    internal class CasinoNet : ICasinoNet, INetworkPacketSubSerializer<NetPlayer>, IInitializable, ITickable, IDisposable
     {
-        const byte Protocol = 4; /* 3 was every version before 1.6.0 */ const MultiplayerSessionManager.MessageType Channel = (MultiplayerSessionManager.MessageType)201; const float Rate = 1 / 12f;
-        [InjectOptional] readonly IMultiplayerSessionManager session = null; public Casino Casino; float next, nextOpen; bool was; SteamLobby open; bool openBroken; readonly NetDataWriter writer = new NetDataWriter(); float mixed = -99; public string Lobby { get { return Time.unscaledTime - mixed < 12 ? "Someone here has another mod version, so you can't see each other" : openBroken ? "Steam is not available" : open != null ? open.Status : ""; } }
+        const byte Protocol = 4; /* 3 was every version before 1.6.0 */ const NetChannel Channel = (NetChannel)201; const float Rate = 1 / 12f;
+        [InjectOptional] readonly NetSession session = null; public Casino Casino; float next, nextOpen; bool was; SteamLobby open; bool openBroken; readonly NetDataWriter writer = new NetDataWriter(); float mixed = -99; public string Lobby { get { return Time.unscaledTime - mixed < 12 ? "Someone here has another mod version, so you can't see each other" : openBroken ? "Steam is not available" : open != null ? open.Status : ""; } }
 
         internal class Packet : INetSerializable
         {
@@ -26,24 +32,27 @@ namespace BeatGamesCasino
             static byte Cell(Vector3 h) { return Casino.PlaceOf(h) != 2 ? (byte)0 : (byte)Mathf.Clamp(Mathf.RoundToInt((h.z - Playground.Z) / 40) + 1, 1, 250); }
             public void Serialize(NetDataWriter w)
             {
-                w.Put(Protocol); var me = Plugin.Release; w.Put((byte)me.Major); w.Put((byte)me.Minor); w.Put((byte)me.Build); w.Put(Kind);
+                w.Put(Protocol); var me = Plugin.Meets; w.Put((byte)me.Major); w.Put((byte)me.Minor); w.Put((byte)me.Build); w.Put(Kind);
                 if (Kind == 1) { w.Put((byte)Station); w.Put((byte)D.Length); foreach (int d in D) w.Put(d); return; } if (Kind >= 2) { w.Put((byte)Station); w.Put((ushort)T.Length); w.Put(T); return; }
                 w.Put((byte)(S.Inside ? 1 : 0)); w.Put(S.Balance); if (!S.Inside) return; w.Put((short)S.Station); w.Put((byte)S.Seat); w.Put((ushort)S.Key); w.Put((byte)S.Drinks); w.Put((ushort)S.Toss); Col(w, S.A); Col(w, S.B); byte cell = Cell(S.H); w.Put(cell); Vector3 o = From(cell); Pos(w, S.H - o); Rot(w, S.Hr); Pos(w, S.L - o); Rot(w, S.Lr); Pos(w, S.R - o); Rot(w, S.Rr);
             }
             public void Deserialize(NetDataReader r)
             {
-                var me = Plugin.Release; if (r.GetByte() != Protocol || r.GetByte() != (byte)me.Major || r.GetByte() != (byte)me.Minor || r.GetByte() != (byte)me.Build) { Other = true; return; } Kind = r.GetByte();
+                var me = Plugin.Meets; if (r.GetByte() != Protocol || r.GetByte() != (byte)me.Major || r.GetByte() != (byte)me.Minor || r.GetByte() != (byte)me.Build) { Other = true; return; } Kind = r.GetByte();
                 if (Kind == 1) { Station = r.GetByte(); int n = r.GetByte(); if (n > 8) return; D = new int[n]; for (int i = 0; i < n; i++) D[i] = r.GetInt(); Valid = true; return; }
                 if (Kind >= 2 && Kind <= 8) { Station = r.GetByte(); int n = r.GetUShort(); if (n > 1400 || n > r.AvailableBytes) return; T = new byte[n]; r.GetBytes(T, n); Valid = true; return; }
                 if (Kind != 0) return; S.Inside = r.GetByte() == 1; S.Balance = Math.Max(-1, r.GetLong()); S.Hr = S.Lr = S.Rr = Quaternion.identity; if (S.Inside) { S.Station = r.GetShort(); S.Seat = r.GetByte(); S.Key = r.GetUShort(); S.Drinks = r.GetByte(); S.Toss = r.GetUShort(); S.A = Col(r); S.B = Col(r); S.Look = true; Vector3 o = From(r.GetByte()); S.H = Pos(r) + o; S.Hr = Rot(r); S.L = Pos(r) + o; S.Lr = Rot(r); S.R = Pos(r) + o; S.Rr = Rot(r); } Valid = true;
             }
         }
 
+#if NEWGAME
+        public INetworkPacketProcessedHandler<NetPlayer> PacketProcessedHandler { get; set; }
+#endif
         /// <summary>In a game lobby with someone else.</summary>
-        public static bool Online { get { try { return game != null && game.isConnected && game.connectedPlayerCount > 0; } catch (Exception) { return false; } } } static IMultiplayerSessionManager game;
+        public static bool Online { get { try { return game != null && game.isConnected && game.connectedPlayerCount > 0; } catch (Exception) { return false; } } } static NetSession game;
         public void Initialize() { game = session; MultiplayerPlus.Forget(); MultiplayerPlus.Hook(); Presence.Hook(); if (session == null) { Plugin.Log.Warn("No multiplayer session manager; game lobbies will not show casino players"); return; } session.RegisterSerializer(Channel, this); session.playerDisconnectedEvent += Left; session.disconnectedEvent += Closed; }
         public void Dispose() { world.Save(); if (voice != null) try { voice.Close(); } catch (Exception e) { Plugin.Log.Debug("closing voice chat: " + e.Message); } voice = null; if (open != null) try { open.Close(); } catch (Exception e) { Plugin.Log.Debug("closing the open lobby: " + e.Message); } open = null; if (session == null) return; session.UnregisterSerializer(Channel, this); session.playerDisconnectedEvent -= Left; session.disconnectedEvent -= Closed; }
-        void Left(IConnectedPlayer p) { if (Casino != null) Casino.RemoteLeft(p.userId); }
+        void Left(NetPlayer p) { if (Casino != null) Casino.RemoteLeft(p.userId); }
         void Closed(DisconnectedReason r) { if (Casino != null) Casino.RemoteClear(); }
 
         bool awake;
@@ -102,12 +111,12 @@ namespace BeatGamesCasino
 
         public bool HandlesType(Type t) { return t == typeof(Packet); }
         public void Serialize(NetDataWriter w, INetSerializable p) { p.Serialize(w); }
-        public void Deserialize(NetDataReader r, int length, IConnectedPlayer from)
+        public void Deserialize(NetDataReader r, int length, NetPlayer from)
         {
             if (Casino == null || !Casino.Inside) { r.SkipBytes(length); return; } int end = r.Position + length; var p = new Packet();
             try { p.Deserialize(r); } catch (Exception e) { p.Valid = false; Plugin.Log.Debug("bad casino packet: " + e.Message); }
             if (r.Position < end) r.SkipBytes(end - r.Position); // never disturb the packets that follow
-            if (p.Other && from != null && !from.isMe) { if (mixed < 0) Plugin.Log.Info("A player in this lobby has another version of the casino mod. Only the same version (" + Plugin.ReleaseName + ") can meet"); mixed = Time.unscaledTime; }
+            if (p.Other && from != null && !from.isMe) { if (mixed < 0) Plugin.Log.Info("A player in this lobby has another version of the casino mod. Only versions that match " + Plugin.MeetsName + " can meet"); mixed = Time.unscaledTime; }
             if (!p.Valid || Casino == null || from == null || from.isMe || r.Position > end) return;
             if (p.Kind < 6) Handle(p, from.userId, from.userName); // host perks and the leaderboard only count over Steam
         }

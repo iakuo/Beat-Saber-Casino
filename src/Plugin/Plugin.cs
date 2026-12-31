@@ -13,6 +13,11 @@ using UnityEngine;
 using Zenject;
 using IPALogger = IPA.Logging.Logger;
 
+#if NEWGAME
+using SoloScene = StandardLevelScenesTransitionSetupData; using CampaignScene = MissionLevelScenesTransitionSetupData; using MultiplayerScene = MultiplayerLevelScenesTransitionSetupData;
+#else
+using SoloScene = StandardLevelScenesTransitionSetupDataSO; using CampaignScene = MissionLevelScenesTransitionSetupDataSO; using MultiplayerScene = MultiplayerLevelScenesTransitionSetupDataSO;
+#endif
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo(GeneratedStore.AssemblyVisibilityTarget)]
 
 namespace BeatGamesCasino
@@ -21,7 +26,9 @@ namespace BeatGamesCasino
     public class Plugin
     {
         internal static IPALogger Log; internal static CasinoSettings Settings; /// <summary>The mod version. Only players on the same one meet.</summary>
-        internal static readonly Version Release = Assembly.GetExecutingAssembly().GetName().Version; internal static readonly string ReleaseName = Release.ToString(3); static AssetBundle bundle; static UnityEngine.Object[] assets;
+        internal static readonly Version Release = Assembly.GetExecutingAssembly().GetName().Version; internal static readonly string ReleaseName = Release.ToString(3);
+        /// <summary>What players must share to meet. Raise it to the release whenever anything that players send each other changes.</summary>
+        internal static readonly Version Meets = new Version(1, 11, 0); internal static readonly string MeetsName = Meets.ToString(3); static AssetBundle bundle; static UnityEngine.Object[] assets;
 
         [Init]
         public Plugin(IPALogger log, IPA.Config.Config conf, Zenjector zen)
@@ -98,10 +105,10 @@ namespace BeatGamesCasino
         }
     }
 
-    [HarmonyPatch(typeof(StandardLevelScenesTransitionSetupDataSO), nameof(StandardLevelScenesTransitionSetupDataSO.Finish))]
-    static class SoloEnd { static void Prefix(StandardLevelScenesTransitionSetupDataSO __instance, LevelCompletionResults levelCompletionResults) { Bank.LevelEnded(levelCompletionResults, __instance.practiceSettings != null); } }
-    [HarmonyPatch(typeof(MissionLevelScenesTransitionSetupDataSO), nameof(MissionLevelScenesTransitionSetupDataSO.Finish))]
+    [HarmonyPatch(typeof(SoloScene), nameof(SoloScene.Finish))]
+    static class SoloEnd { static void Prefix(SoloScene __instance, LevelCompletionResults levelCompletionResults) { Bank.LevelEnded(levelCompletionResults, __instance.practiceSettings != null); } }
+    [HarmonyPatch(typeof(CampaignScene), nameof(CampaignScene.Finish))]
     static class CampaignEnd { static void Prefix(MissionCompletionResults levelCompletionResults) { Bank.LevelEnded(levelCompletionResults?.levelCompletionResults, false); } }
-    [HarmonyPatch(typeof(MultiplayerLevelScenesTransitionSetupDataSO), nameof(MultiplayerLevelScenesTransitionSetupDataSO.Finish))]
+    [HarmonyPatch(typeof(MultiplayerScene), nameof(MultiplayerScene.Finish))]
     static class MultiplayerEnd { static void Prefix(MultiplayerResultsData resultsData) { Bank.LevelEnded(resultsData?.localPlayerResultData?.multiplayerLevelCompletionResults?.levelCompletionResults, false); } }
 }

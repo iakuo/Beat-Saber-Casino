@@ -61,6 +61,7 @@ namespace BeatGamesCasino
             if (Casino == null) { if (failed) return; try { Setup(); } catch (Exception e) { failed = true; Plugin.Log.Error(e); } return; }
             if (Time.unscaledTime > nextColour && !Casino.Inside && !Casino.Moving) { nextColour = Time.unscaledTime + 1; Color a, b; NoteColours(out a, out b); if (a != Mat.Red || b != Mat.Blue) { Plugin.Log.Info("Note colours changed, repainting the casino"); MultiplayerPlus.Forget(); net.Casino = null; UnityEngine.Object.Destroy(Casino.gameObject); Casino = null; return; } }
             if (Casino.Inside) { float see = Casino.InArena ? 130 : 60; if (cam != null && cam.farClipPlane != see) cam.farClipPlane = see; /* the forest is 85 m from corner to corner */ Lasers(!Casino.Bare && !Casino.Moving); } else Lasers(!Casino.Moving); // the menu's cursor would hang in the open door
+            Grips(!(Casino.Inside && Casino.InArena && Casino.Blades));
             if (Bank.News != null) { Casino.Flash(Bank.News); Bank.News = null; }
             if (Time.unscaledTime > nextDaily) { nextDaily = Time.unscaledTime + (Casino.Inside ? 2 : 30); Bank.Daily(); Bank.Save(); }
         }
@@ -76,15 +77,22 @@ namespace BeatGamesCasino
         void Lasers(bool show)
         {
             if (show) { if (dark.Count == 0) return; foreach (var r in dark) if (r != null) r.forceRenderingOff = false; dark.Clear(); nextBeam = 0; return; }
-            if (Time.unscaledTime < nextBeam) return; nextBeam = Time.unscaledTime + .25f; var p = input != null ? input.vrPointer : null; if (p == null) return;
+            if (Time.unscaledTime < nextBeam) return; nextBeam = Time.unscaledTime + .25f; var p = Pointer(); if (p == null) return;
             foreach (var f in beams) { var c = f.GetValue(p) as Component; if (c == null) continue; foreach (var r in c.GetComponentsInChildren<Renderer>(true)) if (!r.forceRenderingOff) { r.forceRenderingOff = true; dark.Add(r); } }
+        }
+        readonly System.Collections.Generic.List<Renderer> grips = new System.Collections.Generic.List<Renderer>(); float nextGrip;
+        /// <summary>Shows or hides the menu's handles, and what other mods hang on them, so that saber mode shows only the sabers. Looks again now and then, because mods put theirs on late.</summary>
+        void Grips(bool show)
+        {
+            if (show) { if (grips.Count == 0) return; foreach (var r in grips) if (r != null) r.forceRenderingOff = false; grips.Clear(); nextGrip = 0; return; }
+            if (Time.unscaledTime < nextGrip) return; nextGrip = Time.unscaledTime + .25f; for (int i = 0; i < 2; i++) foreach (var c in new[] { i == 0 ? left : right, Ctl(i) }) if (c != null) foreach (var r in c.GetComponentsInChildren<Renderer>(true)) if (!r.forceRenderingOff && !r.transform.IsChildOf(Casino.transform) && r.GetComponentInParent<VRLaserPointer>() == null /* aims at the buttons, and has its own switch */) { r.forceRenderingOff = true; grips.Add(r); }
         }
         void Inside(bool on)
         {   // the menu is 400 m away, so a short far plane removes it from rendering without touching its state
-            if (on) { far = cam.farClipPlane; cam.farClipPlane = 60; } else { cam.farClipPlane = far; Lasers(true); }
+            if (on) { far = cam.farClipPlane; cam.farClipPlane = 60; } else { cam.farClipPlane = far; Lasers(true); Grips(true); }
             if (music != null) try { if (on) music.FadeOut(1); else music.CrossfadeToDefault(); } catch (Exception e) { Plugin.Log.Debug("menu music: " + e.Message); } Bank.Save();
         }
-        void Transition(GameScenesManager.SceneTransitionType type, float duration) { if (Casino != null) { Casino.ForceExit(); Casino.Music.Stop(); Hush(); } Lasers(true); net.Pause(); Bank.Save(); Doze(true); }
+        void Transition(GameScenesManager.SceneTransitionType type, float duration) { if (Casino != null) { Casino.ForceExit(); Casino.Music.Stop(); Hush(); } Lasers(true); Grips(true); net.Pause(); Bank.Save(); Doze(true); }
         public void Dispose() { scenes.transitionDidStartEvent -= Transition; try { if (BSMLSettings.Instance != null) BSMLSettings.Instance.RemoveSettingsMenu(menu); } catch (Exception) { } if (Casino != null) { Casino.ForceExit(); Hush(); UnityEngine.Object.Destroy(Casino.gameObject); } foreach (var g in pile) if (g != null) g.SetActive(true); if (runAction != null) runAction.Dispose(); Bank.Save(); }
 
         // ---- ICasinoHost
@@ -92,9 +100,14 @@ namespace BeatGamesCasino
         public Transform Head { get { return head; } }
         const System.Reflection.BindingFlags Priv = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         static readonly System.Reflection.FieldInfo[] ptrHands = { typeof(VRPointer).GetField("_leftVRController", Priv), typeof(VRPointer).GetField("_rightVRController", Priv) }; static readonly System.Reflection.FieldInfo ptrData = typeof(VRPointer).GetField("_currentPointerData", Priv);
+#if NEWGAME
+        static readonly System.Reflection.FieldInfo ptrOf = typeof(VRInputModule).GetField("_vrPointer", Priv); VRPointer Pointer() { return input != null && ptrOf != null ? ptrOf.GetValue(input) as VRPointer : null; }
+#else
+        VRPointer Pointer() { return input != null ? input.vrPointer : null; }
+#endif
         VRController Ctl(int i)
         {   // normally the menu's own controllers; if a mod has swapped those out, whatever the menu laser is using
-            var c = i == 0 ? left : right; if (c != null && c.active) return c; var p = input != null ? input.vrPointer : null; if (p == null || ptrHands[i] == null) return null; c = ptrHands[i].GetValue(p) as VRController; return c != null && c.active ? c : null;
+            var c = i == 0 ? left : right; if (c != null && c.active) return c; var p = Pointer(); if (p == null || ptrHands[i] == null) return null; c = ptrHands[i].GetValue(p) as VRController; return c != null && c.active ? c : null;
         }
         public Transform Hand(int i) { if (Fpfc) return i == 1 ? head : null; var c = Ctl(i); if (c == null) return null; return c.viewAnchorTransform != null ? c.viewAnchorTransform : c.transform; }
         public bool Trigger(int i) { if (Fpfc) return i == 1 && Input.GetMouseButton(0); var c = Ctl(i); return c != null && c.triggerValue > .7f; }
@@ -127,7 +140,7 @@ namespace BeatGamesCasino
         public void RestoreRig() { if (rigFly) { cam2.Shift(fly.Restore()); return; } origin.localPosition = rigPos; origin.localRotation = rigRot; cam2.End(Space); }
         public bool Blocked(int i, Transform hand, float distance)
         {   // only a real, clickable menu item that is on this laser and nearer than the target counts; backdrops and leftovers do not
-            var p = input != null ? input.vrPointer : null; if (p == null || ptrData == null || Fpfc || p.lastSelectedVrController != Ctl(i)) return false; var d = ptrData.GetValue(p) as PointerEventData; if (d == null) return false; var r = d.pointerCurrentRaycast; var g = r.gameObject; if (g == null || !g.activeInHierarchy) return false;
+            var p = Pointer(); if (p == null || ptrData == null || Fpfc || p.lastSelectedVrController != Ctl(i)) return false; var d = ptrData.GetValue(p) as PointerEventData; if (d == null) return false; var r = d.pointerCurrentRaycast; var g = r.gameObject; if (g == null || !g.activeInHierarchy) return false;
             var h = ExecuteEvents.GetEventHandler<IPointerClickHandler>(g); Vector3 to = r.worldPosition - hand.position; bool block = h != null && to.magnitude < distance - .05f && Vector3.Angle(hand.forward, to) < 8;
             Trace((block ? "Click left to a menu item in front of the door: " : "Ignoring menu item under the laser: ") + Path(g.transform) + " at " + to.magnitude.ToString("0.0") + " m, door at " + distance.ToString("0.0") + " m"); return block;
         }

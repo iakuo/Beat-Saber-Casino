@@ -12,7 +12,7 @@ namespace BeatGamesCasino
     /// </summary>
     internal class SteamLobby
     {
-        const string Key = "BeatGamesCasino", Any = "BeatGamesCasinoAny"; static string Version { get { return "v" + Plugin.ReleaseName + (forest ? "-forest" : ""); } } static bool forest; /* the playground has lobbies of its own, so the casino's stay free */ ulong home; bool homeChosen; /* versions before 1.6.0 all look for "3", so they only find each other */ public const int Max = 10; const int Channel = 7341, Biggest = 2048;
+        const string Key = "BeatGamesCasino", Any = "BeatGamesCasinoAny"; static string Version { get { return "v" + Plugin.MeetsName + (forest ? "-forest" : ""); } } static bool forest; /* the playground has lobbies of its own, so the casino's stay free */ ulong home; bool homeChosen; /* versions before 1.6.0 all look for "3", so they only find each other */ public const int Max = 10; const int Channel = 7341, Biggest = 2048;
         readonly Action<string, string, byte[]> got; readonly Action<string> left; readonly List<CSteamID> members = new List<CSteamID>(), seen = new List<CSteamID>(); readonly IntPtr[] inbox = new IntPtr[32];
         CSteamID lobby, me; bool ready, want, pending; float retry, asked, nextLook, nextRoll; CallResult<LobbyMatchList_t> onList; CallResult<LobbyCreated_t> onMade; CallResult<LobbyEnter_t> onEnter; Callback<SteamNetworkingMessagesSessionRequest_t> onKnock;
         bool In { get { return lobby.m_SteamID != 0; } }

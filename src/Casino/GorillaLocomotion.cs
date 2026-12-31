@@ -56,10 +56,19 @@ namespace BeatGamesCasino
 
         public void InitializeValues()
         {
-            Velocity = denormalizedVelocityAverage = Vector3.zero; velocityIndex = 0; Array.Clear(velocityHistory, 0, velocityHistorySize); LetGo();
+            Velocity = denormalizedVelocityAverage = Vector3.zero; velocityIndex = 0; Array.Clear(velocityHistory, 0, velocityHistorySize); LetGo(); for (int i = 0; i < 2; i++) if (here[i]) Surface(i);
         }
         /// <summary>Both hands let go of what they hold.</summary>
         public void LetGo() { for (int i = 0; i < 2; i++) { Touching[i] = false; here[i] = controller(i).HasValue; if (here[i]) lastHandPosition[i] = CurrentHandPosition(i); } }
+
+        // not in the original: here people arrive by teleport, and their hands may arrive inside the ground, where they touch nothing and can't push
+        /// <summary>How low the ground of this place is. No hand belongs below it.</summary>
+        public float Base = float.NegativeInfinity; float quiet; readonly float[] under = new float[2];
+        /// <summary>If something solid is between the head and a hand, the hand is put on the near side of it. The push that gives is no jump, so its speed is forgotten.</summary>
+        void Surface(int i)
+        {
+            Vector3 h = head(), way = CurrentHandPosition(i) - h; RaycastHit hit; under[i] = 0; if (way.magnitude < 1e-3f || !sphereCast(h, minimumRaycastDistance * defaultPrecision, way, way.magnitude, out hit)) return; lastHandPosition[i] = h + way.normalized * Mathf.Max(0, hit.distance - .002f); quiet = .15f;
+        }
 
         public Vector3 HandPosition(int i) { return lastHandPosition[i]; }
 
@@ -71,7 +80,7 @@ namespace BeatGamesCasino
         /// <summary>One frame. flown is how far the body already moved through the air in this frame.</summary>
         public void Update(float deltaTime, Vector3 flown)
         {
-            Vector3 finalPosition; RaycastHit hitInfo;
+            Vector3 finalPosition; RaycastHit hitInfo; for (int i = 0; i < 2; i++) { if (Touching[i] || !here[i] || lastHandPosition[i].y > Base - .06f) under[i] = 0; else if ((under[i] += deltaTime) > .1f) Surface(i); }
             for (int i = 0; i < 2; i++)
             {
                 colliding[i] = false; firstIteration[i] = Vector3.zero; bool now = controller(i).HasValue; if (now && !here[i]) { lastHandPosition[i] = CurrentHandPosition(i); Touching[i] = false; } here[i] = now; if (!now) { Touching[i] = false; continue; }
@@ -100,6 +109,8 @@ namespace BeatGamesCasino
 
             if ((colliding[0] || colliding[1]) && denormalizedVelocityAverage.magnitude > velocityLimit)
                 Velocity = denormalizedVelocityAverage.magnitude * JumpMultiplier > MaxJumpSpeed ? denormalizedVelocityAverage.normalized * MaxJumpSpeed : JumpMultiplier * denormalizedVelocityAverage;
+
+            if (quiet > 0) { quiet -= deltaTime; Velocity = denormalizedVelocityAverage = Vector3.zero; Array.Clear(velocityHistory, 0, velocityHistorySize); }
 
             for (int i = 0; i < 2; i++)
             {   //check to see if a hand is stuck and we should unstick it
