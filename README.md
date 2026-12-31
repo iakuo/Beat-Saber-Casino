@@ -2,9 +2,11 @@
 
 A walk-in casino behind you in the Beat Saber menu. For PC Beat Saber **1.40.8**.
 
-[![Trailer preview](media/preview.webp)](media/trailer-small.mp4)
+**[Download the latest version](https://github.com/iakuo/Beat-Saber-Casino/releases/latest)**
 
-**Trailer:** [watch](media/trailer-small.mp4) or [download in full quality](media/trailer.mp4?raw=true) (1080p60, 44 MB)
+https://github.com/user-attachments/assets/8c710b17-81ba-48f0-9370-806a45d975ef
+
+[Download the trailer in full quality](media/trailer.mp4?raw=true) (1080p60, 44 MB)
 
 ## Photos
 
@@ -21,7 +23,7 @@ A walk-in casino behind you in the Beat Saber menu. For PC Beat Saber **1.40.8**
 ## Install
 
 1. You need BSIPA, BeatSaberMarkupLanguage and SiraUtil (all in Mod Assistant / BSManager / Encore).
-2. Copy the `Plugins` folder from the zip into your Beat Saber folder.
+2. Download the zip from the [latest release](https://github.com/iakuo/Beat-Saber-Casino/releases/latest) and copy its `Plugins` folder into your Beat Saber folder.
 3. Start the game and turn around.
 
 To remove it, delete `Plugins/BeatGamesCasino.dll`. Your balance is in `UserData/BeatGamesCasino.wallet`.
