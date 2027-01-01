@@ -133,7 +133,7 @@ The casino's red and blue follow your note colors when you override the default 
 
 Everyone needs the casino mod. Players without it are unaffected.
 
-**Same version only:** you only meet players on the same version of the mod (1.11.0 and 1.11.1 can meet each other). Each version has its own open lobbies and lobby list, and in the game's own
+**Same version only:** you only meet players on the same version of the mod (1.11.0, 1.11.1 and 1.11.2 can meet each other). Each version has its own open lobbies and lobby list, and in the game's own
 lobbies and Multiplayer+ rooms, other versions don't see each other in the casino. 1.6.0 also can't meet anything older. If someone is missing, compare versions first.
 
 | Where you meet | Avatars, names, Bloqs | Each other's games |
@@ -153,7 +153,7 @@ If you pick nothing, you land in the busiest lobby with room. New lobbies are na
 **Play maps together:** press the button on the Casino Lobbies board. You walk out, a Multiplayer+ room opens, and everyone in your casino lobby gets
 a card with JOIN and NOT NOW. Whoever joins walks out and enters your room. It needs the Multiplayer+ mod on both sides.
 
-**Global leaderboard:** off until you press "Join global board" on the Richest In The World board, or turn it on in the mod settings. There is no server
+**Global leaderboard:** on from the first time you enter the casino. To leave, press "Leave global board" on the Richest In The World board, or turn it off in the mod settings. There is no server
 and no account. Your game keeps the newest score of every player it has met or heard about, in `UserData/BeatGamesCasino.board`, and passes the list on
 through the open lobbies. So the board fills up as people meet, and it can be out of date or incomplete. It shares your Steam name, Steam ID and Bloqs.
 Leaving spreads a note that removes you. Entries older than 60 days drop out. Scores come from each player's own game, so a modified game could fake its own.

@@ -59,6 +59,8 @@ namespace BeatGamesCasino
             c.fade = new Material(Kit.Fade); var s = new MB().Sphere(Vector3.zero, .3f, 16).Go(c.Host.Head, "BGC fade", c.fade); s.GetComponent<MeshFilter>().sharedMesh.bounds = new Bounds(Vector3.zero, Vector3.one * 4); c.fadeGo = s; s.SetActive(false);
         }
         GameObject fadeGo;
+        /// <summary>A short message on the counter above the left hand.</summary>
+        public void Notice(string s, float seconds) { notice = s; noticeOff = Time.unscaledTime + seconds; } string notice; float noticeOff;
         void OnWallet(long d) { if (hudText != null) hudText.text = Kit.N(Wallet.Balance) + " BLOQS"; if (hudDrinks != null) hudDrinks.text = DrinkText(); UpdateSign(); }
         TextMeshPro hudDrinks; public string DrinkText() { string s = string.Join("   ", Wallet.Drinks.Select(e => Drink.Find(e.Key).Name + " " + e.Value)), q = PartyText(); return q == "" ? s : s == "" ? q : s + "\n" + q; }
         /// <summary>One line about what you are doing, for your Discord status.</summary>
@@ -206,7 +208,10 @@ namespace BeatGamesCasino
             }
             return f * .4f;
         }
-        void Hud() { var h = Host.Hand(0); if (h == null) return; hud.position = h.position + Vector3.up * .085f; Vector3 d = hud.position - Host.Head.position; if (d.sqrMagnitude > .0025f) hud.rotation = Quaternion.LookRotation(d); hud.gameObject.SetActive(d.magnitude < 1.3f && d.magnitude > .15f); }
+        void Hud()
+        {
+            if (notice != null) { bool on = Time.unscaledTime < noticeOff; string low = on ? notice : DrinkText(); if (!on) notice = null; if (hudDrinks.text != low) hudDrinks.text = low; } var h = Host.Hand(0); if (h == null) return; hud.position = h.position + Vector3.up * .085f; Vector3 d = hud.position - Host.Head.position; if (d.sqrMagnitude > .0025f) hud.rotation = Quaternion.LookRotation(d); hud.gameObject.SetActive(d.magnitude < 1.3f && d.magnitude > .15f);
+        }
         void Scan() { if (Below) { current = null; return; } Vector3 p = Host.Head.position; float best = 2.2f; var was = current; current = null; foreach (var s in Stations) { Vector3 d = s.transform.position - p; d.y = 0; float m = d.magnitude; s.Near(m < (s.IsNear ? 6 : 5.3f)); if (s == was) m -= .8f; if (m < best) { best = m; current = s; } } }
 
         /// <summary>Everyone at a shared table has a seat. You get the free one nearest to where you stand, and keep it while you have a bet down.</summary>

@@ -21,7 +21,7 @@
   <toggle-setting text='Shuffle music' value='shuffle' apply-on-change='true' hover-hint='Off plays your maps in folder order'></toggle-setting>
   <toggle-setting text='See other players' value='multiplayer' apply-on-change='true' hover-hint='In a multiplayer lobby, share your casino avatar and see others with the mod'></toggle-setting>
   <toggle-setting text='Join the open casino lobby' value='open' apply-on-change='true' hover-hint='Meet anyone else who has the mod while you are in the casino. They see your Steam name, avatar and Bloqs'></toggle-setting>
-  <toggle-setting text='Join the global leaderboard' value='global' apply-on-change='true' hover-hint='Lists your Steam name and Bloqs for everyone with the mod. Turning it off removes you'></toggle-setting>
+  <toggle-setting text='Show me on the global leaderboard' value='global' apply-on-change='true' hover-hint='Lists your Steam name and Bloqs for everyone with the mod. Turning it off removes you'></toggle-setting>
   <toggle-setting text='Voice chat' value='voice' apply-on-change='true' hover-hint='Talk with others inside the casino. In the open lobby that includes strangers. Your microphone is only on while you are inside'></toggle-setting>
   <toggle-setting text='Mute my microphone' value='micmuted' apply-on-change='true' hover-hint='You still hear others'></toggle-setting>
   <dropdown-list-setting text='Microphone' value='mic' options='mics' apply-on-change='true' hover-hint='Restart the game to list a device you just plugged in'></dropdown-list-setting>

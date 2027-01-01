@@ -25,7 +25,7 @@ namespace BeatGamesCasino
         {
             if (Time.unscaledTime < next || Casino.I == null) return; next = Time.unscaledTime + .5f; var w = Casino.I.World; bool on = Casino.I.Set.GlobalBoard;
             for (int i = 0; i < Rows; i++) { if (i >= w.Top.Count) { Put(names[i], ""); Put(bloqs[i], ""); continue; } var r = w.Top[i]; bool me = on && r.Id == w.MyId; names[i].color = bloqs[i].color = i < 3 ? Mat.Hex(Tones[i]) : me ? Color.white : Mat.Hex(0xa8b4e0); Put(names[i], (i + 1) + ".  " + r.Name + (me ? "  (YOU)" : "")); Put(bloqs[i], Kit.N(r.Bloqs)); }
-            join.On = w.Open; Put(join.Label, on ? "LEAVE GLOBAL BOARD" : "JOIN GLOBAL BOARD"); Put(foot, w.Status != "" ? w.Status : on ? w.MyRank > 0 ? "You are #" + Kit.N(w.MyRank) + " of " + Kit.N(w.Players) : "Adding your score..." : "Join to be listed. Others will see your\nSteam name and Bloqs. No server needed.");
+            join.On = w.Open; Put(join.Label, on ? "LEAVE GLOBAL BOARD" : "JOIN GLOBAL BOARD"); Put(foot, w.Status != "" ? w.Status : on ? w.MyRank > 0 ? "You are #" + Kit.N(w.MyRank) + " of " + Kit.N(w.Players) + "\nOthers can see your Steam name and Bloqs" : "Adding your score..." : "Join to be listed. Others will see your\nSteam name and Bloqs. No server needed.");
         }
         static void Put(TextMeshPro t, string s) { if (t.text != s) t.text = s; }
     }

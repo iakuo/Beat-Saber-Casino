@@ -11,8 +11,8 @@ namespace BeatGamesCasino.Logic
     /// </summary>
     public class ScoreBook
     {
-        public class Entry { public ulong Id; public uint Time; public long Bloqs; public string Name = ""; public bool Gone { get { return Bloqs < 0; } } }
-        public const int Keep = 300, Days = 60, Piece = 1300; const long Most = 1000000000000000; readonly Dictionary<ulong, Entry> all = new Dictionary<ulong, Entry>();
+        public class Entry { public ulong Id; public uint Time; public long Bloqs; public int Order; public string Name = ""; public bool Gone { get { return Bloqs < 0; } } }
+        public const int Keep = 300, Days = 60, Piece = 1300; const long Most = 1000000000000000; readonly Dictionary<ulong, Entry> all = new Dictionary<ulong, Entry>(); int order;
         public int Players { get { int n = 0; foreach (var e in all.Values) if (!e.Gone) n++; return n; } }
         public Entry Find(ulong id) { Entry e; return all.TryGetValue(id, out e) ? e : null; }
         public static uint Now() { return (uint)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds; }
@@ -22,7 +22,7 @@ namespace BeatGamesCasino.Logic
         public bool Put(ulong id, string name, long bloqs, uint time, uint now)
         {
             if (id == 0 || time > now + 600 || now > time && now - time > Days * 86400u) return false; Entry e; if (all.TryGetValue(id, out e) && e.Time >= time) return false;
-            all[id] = new Entry { Id = id, Time = Math.Min(time, now), Bloqs = Math.Max(-1, Math.Min(Most, bloqs)), Name = bloqs < 0 ? "" : Clean(name) }; return true;
+            all[id] = new Entry { Id = id, Order = ++order, Time = Math.Min(time, now), Bloqs = Math.Max(-1, Math.Min(Most, bloqs)), Name = bloqs < 0 ? "" : Clean(name) }; return true;
         }
         /// <summary>Drops who has not been seen for a long time, and the smallest scores when the book is full.</summary>
         public void Tidy(uint now, ulong me)
@@ -37,8 +37,17 @@ namespace BeatGamesCasino.Logic
         public List<byte[]> Pack(int most = int.MaxValue)
         {
             var l = new List<Entry>(); foreach (var e in all.Values) if (e.Gone) l.Add(e); l.Sort((a, b) => b.Time.CompareTo(a.Time)); if (l.Count > 60) l.RemoveRange(60, l.Count - 60); l.InsertRange(0, Top(Keep)); var o = new List<byte[]>(); var ms = new MemoryStream(); var w = new BinaryWriter(ms);
-            foreach (var e in l) { var n = Encoding.UTF8.GetBytes(e.Name); if (ms.Length + 21 + n.Length > Piece) { o.Add(ms.ToArray()); ms.SetLength(0); if (o.Count >= most) return o; } w.Write(e.Id); w.Write(e.Time); w.Write(e.Bloqs); w.Write((byte)n.Length); w.Write(n); } if (ms.Length > 0) o.Add(ms.ToArray()); return o;
+            foreach (var e in l) { if (ms.Length + Size(e) > Piece) { o.Add(ms.ToArray()); ms.SetLength(0); if (o.Count >= most) return o; } Write(w, e); } if (ms.Length > 0) o.Add(ms.ToArray()); return o;
         }
+        static int Size(Entry e) { return 21 + Encoding.UTF8.GetByteCount(e.Name); }
+        static void Write(BinaryWriter w, Entry e) { var n = Encoding.UTF8.GetBytes(e.Name); w.Write(e.Id); w.Write(e.Time); w.Write(e.Bloqs); w.Write((byte)n.Length); w.Write(n); }
+        /// <summary>One piece with the latest news, so a small score or someone leaving is not stuck behind the richest.</summary>
+        public byte[] Fresh()
+        {
+            var l = new List<Entry>(all.Values); l.Sort((a, b) => b.Order.CompareTo(a.Order)); var ms = new MemoryStream(); var w = new BinaryWriter(ms); foreach (var e in l) { if (ms.Length + Size(e) > Piece) break; Write(w, e); } return ms.ToArray();
+        }
+        /// <summary>One player's entry by itself, or nothing.</summary>
+        public byte[] One(ulong id) { var ms = new MemoryStream(); var e = Find(id); if (e != null) Write(new BinaryWriter(ms), e); return ms.ToArray(); }
         /// <summary>Reads a piece someone sent. Nobody else gets to say what my own score is.</summary>
         public bool Read(byte[] b, ulong me, uint now)
         {

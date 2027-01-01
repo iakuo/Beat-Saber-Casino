@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net472</TargetFramework><AssemblyName>BeatGamesCasino</AssemblyName><RootNamespace>BeatGamesCasino</RootNamespace><LangVersion>9</LangVersion><Version>1.11.1</Version><Authors>iakuo</Authors><PathMap>$(MSBuildProjectDirectory)=/casino</PathMap>
+    <TargetFramework>net472</TargetFramework><AssemblyName>BeatGamesCasino</AssemblyName><RootNamespace>BeatGamesCasino</RootNamespace><LangVersion>9</LangVersion><Version>1.11.2</Version><Authors>iakuo</Authors><PathMap>$(MSBuildProjectDirectory)=/casino</PathMap>
     <EnableDefaultItems>false</EnableDefaultItems><DebugType>portable</DebugType><AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath><OutputPath>build/plugin/</OutputPath><DisableUnityEngineRefs>true</DisableUnityEngineRefs><ResolveAssemblyReferenceIgnoreTargetFrameworkAttributeVersionMismatch>true</ResolveAssemblyReferenceIgnoreTargetFrameworkAttributeVersionMismatch>
     <!-- point this at any modded 1.40.8 install, or pass -p:BeatSaberDir=... -->
     <BeatSaberDir Condition="'$(BeatSaberDir)'==''">Z:\SteamLibrary\steamapps\common\Beat Saber</BeatSaberDir><M>$(BeatSaberDir)\Beat Saber_Data\Managed\</M><NoWarn>CS0649;MSB3277</NoWarn>

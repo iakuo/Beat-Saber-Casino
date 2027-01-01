@@ -45,11 +45,11 @@ namespace BeatGamesCasino
         }
         /// <summary>Called with a piece of the global leaderboard found in another lobby's public info.</summary>
         public Action<byte[]> Heard; CallResult<LobbyMatchList_t> onBoards; float nextBoards; string shown;
-        /// <summary>Shows our best scores in this lobby's public info, if we run it, and now and then reads those of the other lobbies.</summary>
-        public void Board(List<byte[]> pieces)
+        /// <summary>Shows our best scores in this lobby's public info, if we run it, and now and then reads those of the other lobbies. Returns false while not in a lobby yet.</summary>
+        public bool Board(List<byte[]> pieces)
         {
-            if (!In || !ready) return; if (SteamMatchmaking.GetLobbyOwner(lobby) == me) { var l = new List<string>(); foreach (var p in pieces) l.Add(Convert.ToBase64String(p)); string s = string.Join(",", l.ToArray()); if (s != shown && s.Length < 8000) { shown = s; SteamMatchmaking.SetLobbyData(lobby, "board", s); } }
-            if (pending || Time.unscaledTime < nextBoards) return; nextBoards = Time.unscaledTime + 240; Browse(); }
+            if (!In || !ready) return false; if (SteamMatchmaking.GetLobbyOwner(lobby) == me) { var l = new List<string>(); foreach (var p in pieces) l.Add(Convert.ToBase64String(p)); string s = string.Join(",", l.ToArray()); if (s != shown && s.Length < 8000) { shown = s; SteamMatchmaking.SetLobbyData(lobby, "board", s); } }
+            if (pending || Time.unscaledTime < nextBoards) return true; nextBoards = Time.unscaledTime + 60; Browse(); return true; }
         ulong goal; bool chosen, fresh; public string Note = "";
         /// <summary>Goes to the lobby the player picked, and stays there instead of looking for a busier one.</summary>
         public void Pick(ulong id) { if (!ready || lobby.m_SteamID == id) return; if (pending) { Note = "One moment, still connecting. Try again"; return; } Note = ""; chosen = true; fresh = false; goal = id; if (In) Leave(); retry = 0; }
