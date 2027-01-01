@@ -72,10 +72,12 @@ namespace BeatGamesCasino
             reach = Mathf.SmoothStep(0, 1, t < ReachOut ? t / ReachOut : 1 - (t - ReachOut - ReachHold) / ReachBack); var turn = Facing(h.rotation);
             if (t < ReachOut + ReachHold) { bool there = partner != null && partner.Shown && (partner.HandAt(partnerHand) - HeadLocal(Hall)).sqrMagnitude < 1.7f * 1.7f; reachTo = Quaternion.Inverse(turn) * ((there ? Hall.TransformPoint(partner.HandAt(partnerHand)) : h.TransformPoint(.1f, -.14f, .62f)) - h.position); }
         }
+        /// <summary>Something a game puts in the right hand of a player with a mouse.</summary>
+        public Transform Grip;
         /// <summary>Where a hand of someone with a mouse is right now: hanging, swinging along with the steps, doing an emote, or held out for a dap.</summary>
         public void DeskHand(Vector3 head, Quaternion look, int i, out Vector3 p, out Quaternion q)
         {
-            Resting(head, look, i, ArmSwing, out p, out q); var turn = Facing(look); if (emoteW > 0) { float w = Mathf.SmoothStep(0, 1, emoteW); p = Vector3.Lerp(p, head + turn * emP[i], w); q = Quaternion.Slerp(q, turn * emQ[i], w); } if (i == 0 || reach <= 0) return; p = Vector3.Lerp(p, head + turn * reachTo, reach); q = Quaternion.Slerp(q, turn * Quaternion.Euler(-30, 0, 0), reach);
+            Resting(head, look, i, ArmSwing, out p, out q); if (i == 1 && Grip != null && Grip.gameObject.activeInHierarchy) { p = Grip.position; q = Grip.rotation; return; } var turn = Facing(look); if (emoteW > 0) { float w = Mathf.SmoothStep(0, 1, emoteW); p = Vector3.Lerp(p, head + turn * emP[i], w); q = Quaternion.Slerp(q, turn * emQ[i], w); } if (i == 0 || reach <= 0) return; p = Vector3.Lerp(p, head + turn * reachTo, reach); q = Quaternion.Slerp(q, turn * Quaternion.Euler(-30, 0, 0), reach);
         }
     }
 }

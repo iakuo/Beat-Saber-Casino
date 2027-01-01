@@ -40,7 +40,7 @@ Versions before 1.0.7 used a plain `.json` wallet, which is no longer read.
 | Press buttons, place bets | Point and pull the trigger |
 | Pick up and throw chips, dice, notes | Hold the trigger on them, let go to throw |
 
-**Without a headset** (the game started with `fpfc`): F8 goes in and out, the mouse looks around, WASD or the arrow keys walk and Shift runs. Left click presses buttons and picks things up, let go to throw. Right click or E daps whoever is in front of you. 1 to 9 are emotes that others can see: wave, clap, point, cheer, dance, floss, shrug, facepalm and bow. Esc or P opens the pause menu.
+**Without a headset** (the game started with `fpfc`): F8 goes in and out, the mouse looks around, WASD or the arrow keys walk and Shift runs. Left click presses buttons and picks things up, let go to throw. Right click or E daps whoever is in front of you. In Bloq-A-Mole, hold left click and swipe along the arrows; Space swaps the color of your saber. 1 to 9 are emotes that others can see: wave, clap, point, cheer, dance, floss, shrug, facepalm and bow. Esc or P opens the pause menu.
 A crosshair shows where you point and gets a gold ring on things you can click. It and the view bobbing each have a switch under DESKTOP in the pause menu.
 
 **Your own avatar:** without a headset you see your Beat Saber avatar when you look down. In VR you can turn that on under GRAPHICS in the pause menu, it is off by default.

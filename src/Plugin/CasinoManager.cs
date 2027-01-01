@@ -134,6 +134,7 @@ namespace BeatGamesCasino
         public int Emote { get { if (Fpfc) for (int i = 1; i <= Casino.Emotes; i++) if (Input.GetKeyDown(KeyCode.Alpha0 + i) || Input.GetKeyDown(KeyCode.Keypad0 + i)) return i; return 0; } }
         bool hidHead;
         public void HideHead(bool on) { const int bit = 1 << Casino.ThirdPerson; if (cam == null) return; if (on) { if ((cam.cullingMask & bit) != 0) { cam.cullingMask &= ~bit; hidHead = true; } } else if (hidHead) { cam.cullingMask |= bit; hidHead = false; } }
+        public bool Swap { get { return Fpfc && Input.GetKeyDown(KeyCode.Space); } }
         public bool Slap { get { return Fpfc && (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.E)); } }
         public bool Watches(Camera c) { return Fpfc && cam2.Shows(c); }
         /// <summary>The same button that pauses a map, or Esc or P without a headset.</summary>

@@ -124,6 +124,26 @@ public partial class PreviewHost
         foreach (bool right in new[] { false, true }) { var g = c.Hall.GetComponentsInChildren<MeshFilter>().Where(f => f.name == "my hand" || f.transform.parent != null && f.transform.parent.name == "my hand").ToList(); var mf = g.OrderBy(f => c.Hall.InverseTransformPoint(f.transform.position).x * (right ? -1 : 1)).FirstOrDefault(); if (mf == null) { Ok(false, "hands while cheering"); break; } var vs = mf.sharedMesh.vertices; float lo = vs.Min(v => v.x), hi = vs.Max(v => v.x); float thumb = -lo > hi ? lo : hi; /* the thumb sticks out furthest */ float x = head.InverseTransformDirection(mf.transform.TransformDirection(new Vector3(thumb, 0, 0))).x; Ok(right ? x < 0 : x > 0, (right ? "right" : "left") + " palm turned away: the thumb points inwards " + x.ToString("F3")); }
         set.DesktopBody = true; yield return new WaitForSeconds(.7f); b = mineNow(); c.ForceExit(); yield return null; Ok(b.Gone && !noHead && !c.OwnBody, "gone outside, and the camera is as it was"); int n = made.Count; yield return new WaitForSeconds(1.2f); Ok(made.Count == n, "nothing is made outside");
     }
+    // Bloq-A-Mole with a mouse: 0 the right colors, 1 never swapping, 2 swiping without the button, 3 a bomb
+    IEnumerator DeskMole(Wallet w, CasinoSettings set)
+    {
+        mouse = true; set.WalkAnimation = false; w.Add(10000000); c.Enter(); while (c.Moving) yield return null; var g = (MoleGame)c.Stations.First(s => s is MoleGame); MoveRig(g.transform.TransformPoint(0, 1.65f, -.75f) - head.position); head.rotation = g.transform.rotation; yield return new WaitForSeconds(.4f);
+        var board = (Transform)Priv(g, "board"); var up = (System.Collections.IList)Priv(g, "up"); var sab = (Transform[])Priv(g, "sabers"); Vector2[] dirs = { Vector2.down, Vector2.left, Vector2.right, Vector2.up }; Action<Vector3> look = at => head.rotation = Quaternion.LookRotation(board.TransformPoint(at) - head.position); long paid = -1; int settled = 0; string msg = ""; Station.Settled = (s, st, pd, m) => { if (s == g) { paid = pd; settled++; msg = m; } }; string[] name = { "right colors", "never swapping", "without the button", "a bomb" };
+        foreach (int how in new[] { 0, 1, 3 })
+        {
+            SetBet(g, 100000); int was = settled; Click(g.GetComponentsInChildren<Btn>(false).First(q => q.Label.text == "START"), Vector3.zero); yield return null; yield return null; var round = (MoleRound)Priv(g, "round"); int color = 0, both = 0, most = 0; bool shot = false, tried = false; float t0 = Time.time; Ok(g.GetComponentsInChildren<TMPro.TextMeshPro>().Any(q => q.text.Contains("SPACE")), name[how] + ": the sign tells about the keys");
+            while (settled == was && Time.time - t0 < 30)
+            {
+                if (sab.Count(x => x.gameObject.activeSelf) > 1) both++; object pick = null; MoleRound.Item it = null; foreach (var x in up) { var i = round.Items[(int)Field(x, "I")]; if (i.Up - (float)Field(x, "Left") < .2f || (float)Field(x, "Left") < .3f || i.Bomb != (how == 3)) continue; pick = x; it = i; break; }
+                if (pick == null) { yield return null; continue; } Vector3 at = new Vector3((it.Hole % 3 - 1) * .37f, (1 - it.Hole / 3) * .37f, -.085f), d = dirs[it.Dir]; if (how == 0 && it.Hand != color) { swap = true; color = it.Hand; } look(at - d * .16f); yield return null; yield return null;
+                if (how == 0 && !tried) { tried = true; int s0 = (int)Priv(g, "sliced"); for (float q = -.16f; q < .16f; q += 4 * Time.deltaTime) { look(at + d * q); yield return null; } Ok((int)Priv(g, "sliced") == s0, "moving without the button cuts nothing"); look(at - d * .16f); yield return null; yield return null; }
+                trig = true; for (float q = -.16f; q < .16f && (bool)Priv(g, "Run"); q += 4 * Time.deltaTime) { look(at + d * q); yield return null; if (how == 0 && !shot && q > -.05f && (int)Priv(g, "sliced") > 3) { shot = true; DeskEye("desk_mole"); Ok(sab[color].gameObject.activeSelf, "the saber has the color I picked"); Ok((c.Snapshot().R - c.Hall.InverseTransformPoint(sab[color].position)).magnitude < .05f, "others see my hand on the saber"); } } trig = false; yield return null; most = Mathf.Max(most, (int)Priv(g, "sliced"));
+            }
+            Ok(both == 0, name[how] + ": only one saber"); if (how == 0) Ok(msg.Contains("PERFECT") && paid == MoleRound.Pay(100000, 500 + round.Total), "right colors: all 20 can be sliced, pays " + paid); if (how == 1) { int red = round.Items.Count(i => !i.Bomb && i.Hand == 0); Ok(most == red, "never swapping only cuts the red ones: " + most + " of " + red); } if (how == 3) Ok(paid == 0 && msg.Contains("BOOM"), "a bomb ends it"); yield return new WaitForSeconds(.3f); Ok(!sab.Any(x => x.gameObject.activeSelf) && c.Snapshot().R.y < c.HeadLocal(c.Hall).y - .5f, name[how] + ": the saber is put away after it");
+        }
+        Station.Settled = null;
+    }
+    static object Field(object o, string n) { return o.GetType().GetField(n, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance).GetValue(o); }
     IEnumerator Keep(string id, AvatarState a) { c.RemoteState(id, "Friend", a); yield return null; }
 
     // With a headset nothing of the desktop mode may exist, whatever its settings and keys say.

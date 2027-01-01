@@ -11,7 +11,7 @@ namespace BeatGamesCasino
     {
         const float Cell = .37f, Size = .14f, Blade = .95f, CutSpeed = 1.1f, Out = -.085f, In = .09f; const float Wide = 1.28f; const int Max = 6;
         class Prop { public Transform T; public bool Bomb; public int Hand; } class Live { public int I; public Prop P; public float Left; } class Half { public Transform T; public Renderer R; public Vector3 V, W; public float Age = 9; }
-        Transform board; readonly Transform[] sabers = new Transform[2]; readonly List<Prop> props = new List<Prop>(); readonly List<Live> up = new List<Live>(); readonly Half[] halves = new Half[8]; int halfNext; TextMeshPro score, count; bool boom; int earned, sliced, missed; long bet; MoleRound round;
+        Transform board; readonly Transform[] sabers = new Transform[2]; readonly List<Prop> props = new List<Prop>(); readonly List<Live> up = new List<Live>(); readonly Half[] halves = new Half[8]; int halfNext; TextMeshPro score, count; bool boom; int earned, sliced, missed, color; /* without a headset there is one saber, and this is its side */ long bet; MoleRound round;
         readonly Vector3[] wasA = new Vector3[2], wasB = new Vector3[2]; bool seen; static readonly Vector2[] Dirs = { Vector2.down, Vector2.left, Vector2.right, Vector2.up }; static readonly float[] Spin = { 0, -90, 90, 180 };
         protected override bool Blocks { get { return false; } }
         protected override void Build(MB b)
@@ -24,7 +24,7 @@ namespace BeatGamesCasino
             var half = new MB { K = new Mat(Color.white, .7f) }.Box(0, 0, 0, Size, Size * .48f, Size, .012f).Build("half note"); half.hideFlags = HideFlags.DontUnloadUnusedAsset; for (int i = 0; i < halves.Length; i++) { var g = Kit.Go(board, "half", half, Kit.Solid); halves[i] = new Half { T = g.transform, R = g.GetComponent<Renderer>() }; g.SetActive(false); }
         }
         static Vector3 Hole(int i) { return new Vector3((i % 3 - 1) * Cell, (1 - i / 3) * Cell, 0); }
-        protected override void Idle() { Clear(); score.text = "<color=#ffc04a>SLICE THE NOTES</color>"; Say("You start at x0.50, every slice adds more.\nHit a bomb and you lose the whole bet"); }
+        protected override void Idle() { Clear(); score.text = "<color=#ffc04a>SLICE THE NOTES</color>"; Say(C.Host.Mouse ? "Hold left click and swipe along the arrows.\nSPACE swaps your saber's color. Leave the bombs" : "You start at x0.50, every slice adds more.\nHit a bomb and you lose the whole bet"); }
         void Clear() { foreach (var l in up) l.P.T.gameObject.SetActive(false); up.Clear(); foreach (var h in halves) if (h != null) { h.Age = 9; h.T.gameObject.SetActive(false); } foreach (var s in sabers) if (s != null) s.gameObject.SetActive(false); if (count != null) count.text = ""; seen = false; }
         protected override void Quiet() { base.Quiet(); Clear(); }
         protected override void Abandon() { if (Run && Busy && !boom) Owe(MoleRound.Pay(bet, earned)); boom = false; earned = 0; }
@@ -36,8 +36,8 @@ namespace BeatGamesCasino
         }
         IEnumerator Round(int seed, bool mine)
         {
-            Lock(true, mine); round = new MoleRound(seed); sliced = missed = 0; earned = MoleRound.Start; boom = false; Show(); Say(mine ? "Get ready! Red with your left, blue with your right" : Who + " is playing"); if (mine) { seen = false; foreach (var s in sabers) s.gameObject.SetActive(true); }
-            for (int k = 3; k > 0; k--) { count.text = k.ToString(); C.Sfx.Play("plink2", board.position, .6f); for (float t = 0; t < .7f; t += Time.deltaTime) { if (mine) Hold(); yield return null; } } count.text = ""; C.Sfx.Play("plink3", board.position, .7f, 1.5f); if (mine) Say("Slice along the arrows. Leave the bombs!");
+            Lock(true, mine); round = new MoleRound(seed); sliced = missed = 0; earned = MoleRound.Start; boom = false; Show(); Say(!mine ? Who + " is playing" : C.Host.Mouse ? "Get ready! Hold left click and swipe, SPACE swaps the color" : "Get ready! Red with your left, blue with your right"); if (mine) { seen = false; color = 0; foreach (var s in sabers) s.gameObject.SetActive(true); }
+            for (int k = 3; k > 0; k--) { count.text = k.ToString(); C.Sfx.Play("plink2", board.position, .6f); for (float t = 0; t < .7f; t += Time.deltaTime) { if (mine) Hold(); yield return null; } } count.text = ""; C.Sfx.Play("plink3", board.position, .7f, 1.5f); if (mine) Say(C.Host.Mouse ? "Swipe along the arrows. SPACE: other color" : "Slice along the arrows. Leave the bombs!");
             int next = 0; float clock = 0; while (!boom && (next < round.Items.Count || up.Count > 0))
             {
                 float dt = Mathf.Min(Time.deltaTime, .05f); clock += dt; while (next < round.Items.Count && round.Items[next].At <= clock) Pop(next++);
@@ -55,20 +55,26 @@ namespace BeatGamesCasino
             p.T.localRotation = Quaternion.Euler(0, 0, it.Bomb ? 0 : Spin[it.Dir]); Vector3 at = Hole(it.Hole); at.z = In; p.T.localPosition = at; p.T.gameObject.SetActive(true); up.Add(new Live { I = i, P = p, Left = it.Up }); if (IsNear) C.Sfx.Play("mole_pop", board.TransformPoint(at), .35f, it.Bomb ? .6f : 1);
         }
         /// <summary>Puts the sabers in your hands.</summary>
-        void Hold() { for (int h = 0; h < 2; h++) { var t = C.Host.Hand(h); if (t != null) sabers[h].SetPositionAndRotation(t.position, t.rotation); } if (C.Host.Mouse) { var t = C.Host.Head; Vector3 at = t.position + t.forward * 1.15f; foreach (int s in new[] { 0, 1 }) { Vector3 from = t.TransformPoint(s == 0 ? -.3f : .3f, -.3f, .35f); sabers[s].SetPositionAndRotation(from, Quaternion.LookRotation(at - from)); } } }
+        void Hold() { if (C.Host.Mouse) { HoldOne(); return; } for (int h = 0; h < 2; h++) { var t = C.Host.Hand(h); if (t != null) sabers[h].SetPositionAndRotation(t.position, t.rotation); } }
+        /// <summary>Without a headset: one saber whose tip follows the crosshair across the board. It dips in while the button is held, and the swap key gives it the other color.</summary>
+        void HoldOne()
+        {
+            if (C.Host.Swap) { color = 1 - color; C.Sfx.Play("click", sabers[color].position, .7f, color == 0 ? .9f : 1.15f); } for (int h = 0; h < 2; h++) if (sabers[h].gameObject.activeSelf != (h == color)) sabers[h].gameObject.SetActive(h == color); C.Grip = sabers[color];
+            var t = C.Host.Head; Vector3 f = board.InverseTransformDirection(t.forward), o = board.InverseTransformPoint(t.position); float far = f.z > .1f ? Mathf.Clamp((Out - o.z) / f.z, .5f, 1.9f) : 1.15f; Vector3 tip = t.position + t.forward * (far - (C.Host.Trigger(1) ? 0 : .16f)), from = t.TransformPoint(.32f, -.34f, .1f), way = (tip - from).normalized; sabers[color].SetPositionAndRotation(tip - way * (Blade - .02f), Quaternion.LookRotation(way));
+        }
         float lastDt;
         void Slice(float now)
         {
             float dt = Mathf.Max(now, lastDt); lastDt = now; // hands can arrive one frame late, so after a hitch the longer frame is the honest one
             for (int h = 0; h < 2 && !boom; h++)
             {
-                var t = C.Host.Hand(h); if (t == null) continue; Vector3 a = board.InverseTransformPoint(t.position), b = board.InverseTransformPoint(t.position + t.forward * (C.Host.Mouse ? 2.2f : Blade)), a0 = wasA[h], b0 = wasB[h]; wasA[h] = a; wasB[h] = b; if (!seen || dt < 1e-5f || C.Host.Mouse && !C.Host.Trigger(h) || (a - a0).sqrMagnitude > .25f) continue;
+                bool mouse = C.Host.Mouse; if (mouse && h == 0) continue; var t = C.Host.Hand(h); if (t == null) continue; int side = mouse ? color : h; Vector3 a = board.InverseTransformPoint(t.position), b = board.InverseTransformPoint(t.position + t.forward * (mouse ? 2.2f : Blade)), a0 = wasA[h], b0 = wasB[h]; wasA[h] = a; wasB[h] = b; if (!seen || dt < 1e-5f || mouse && !C.Host.Trigger(h) || (a - a0).sqrMagnitude > .25f) continue;
                 for (int i = up.Count - 1; i >= 0 && !boom; i--)
                 {
                     var l = up[i]; Vector3 c = l.P.T.localPosition; if (c.z > 0) continue; float reach = l.P.Bomb ? Size * .5f : Size * .68f, best = reach * reach, u = -1; // bombs are a little smaller to hit than notes, so a near miss stays a miss
                     for (int s = 1; s <= Max; s++) { Vector3 p = Vector3.Lerp(a0, a, s / (float)Max), q = Vector3.Lerp(b0, b, s / (float)Max), d = q - p; float k = Mathf.Clamp01(Vector3.Dot(c - p, d) / d.sqrMagnitude), m = (p + d * k - c).sqrMagnitude; if (m < best) { best = m; u = k; } }
                     if (u < 0) continue; Vector3 v = (Vector3.Lerp(a, b, u) - Vector3.Lerp(a0, b0, u)) / dt; Vector2 flat = v; if (l.P.Bomb) { if (v.magnitude < .6f) continue; Share(1, l.I, 2); C.Host.Buzz(0, 1, .4f); C.Host.Buzz(1, 1, .4f); Bang(l); boom = true; Say("BOOM! That was a bomb", Red); return; }
-                    if (flat.magnitude < CutSpeed) continue; bool good = (C.Host.Mouse || l.P.Hand == h) && Vector2.Angle(flat, Dirs[round.Items[l.I].Dir]) < 65; Share(1, l.I, good ? 1 : 0); C.Host.Buzz(h, good ? .8f : .35f, .06f); Cut(l, good, flat.normalized);
+                    if (flat.magnitude < CutSpeed) continue; bool good = l.P.Hand == side && Vector2.Angle(flat, Dirs[round.Items[l.I].Dir]) < 65; Share(1, l.I, good ? 1 : 0); C.Host.Buzz(h, good ? .8f : .35f, .06f); Cut(l, good, flat.normalized);
                 }
             }
             seen = true;

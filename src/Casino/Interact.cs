@@ -16,6 +16,7 @@ namespace BeatGamesCasino
         bool Mouse { get; }               // played with a mouse, so the head is the only hand
         int Emote { get; }                // the key of an emote that went down this frame, 1 to 9, only with a mouse
         void HideHead(bool on);           // whether the player's own eyes skip what is only meant for third person cameras
+        bool Swap { get; }                // the key that swaps the saber colour went down this frame, only with a mouse
         bool Slap { get; }                // the key for a dap went down this frame, only with a mouse
         bool Watches(Camera c);           // a first person camera of another mod that covers the screen, only with a mouse
         bool Pause { get; }               // the pause button went down this frame
