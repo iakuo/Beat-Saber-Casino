@@ -56,7 +56,7 @@ namespace BeatGamesCasino
     /// <summary>Saves the wallet in UserData, sealed against editing, replacing the file atomically so a crash cannot wipe it.</summary>
     static class Bank
     {
-        class Data { public long Notes, Limit, NextLimit = -1, Gambled; public string LastDaily, Day; public System.Collections.Generic.Dictionary<string, int> Drinks; }
+        class Data { public System.Numerics.BigInteger Notes; public long Limit, NextLimit = -1, Gambled; public string LastDaily, Day; public System.Collections.Generic.Dictionary<string, int> Drinks; }
         static readonly string File_ = Path.Combine(UnityGame.UserDataPath, "BeatGamesCasino.wallet"); internal static Wallet Wallet; static bool dirty; internal static string News;
         internal static void Load()
         {

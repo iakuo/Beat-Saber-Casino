@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Security.Cryptography;
 
 namespace BeatGamesCasino.Logic
@@ -26,15 +27,19 @@ namespace BeatGamesCasino.Logic
     public partial class Wallet
     {
         public const long Daily = 10000, FailPenalty = 100;
-        /// <summary>The fullest a wallet gets. Without a ceiling a huge balance runs past what a number can hold and turns negative. Any single payout on a bet this size still fits.</summary>
-        public const long Most = 999999999999999;
-        public static long Fit(double v) { return double.IsNaN(v) || v <= 0 ? 0 : v >= Most ? Most : (long)Math.Floor(v); }
-        public long Balance { get; private set; }
+        /// <summary>The biggest single bet, and the biggest single payout. A wallet has no limit, but the games count in ordinary numbers, and those turn negative when they run over.</summary>
+        public const long Most = 999999999999999, Biggest = 4000000000000000000;
+        public static long Fit(double v) { return double.IsNaN(v) || v <= 0 ? 0 : v >= Biggest ? Biggest : (long)Math.Floor(v); }
+        public static long Fit(BigInteger v) { return v <= 0 ? 0 : v >= Biggest ? Biggest : (long)v; }
+        public BigInteger Balance { get; private set; }
         public string LastDaily { get; private set; }
         public event Action<long> Changed;
 
-        public Wallet(long balance = 0, string lastDaily = "") { Balance = Math.Min(Most, Math.Max(0, balance)); LastDaily = lastDaily ?? ""; }
-        void Set(long v) { v = Math.Min(Most, Math.Max(0, v)); long d = v - Balance; Balance = v; if (Changed != null) Changed(d); }
+        public Wallet() : this(0) { }
+        public Wallet(BigInteger balance, string lastDaily = "") { Balance = BigInteger.Max(0, balance); LastDaily = lastDaily ?? ""; }
+        void Set(BigInteger v) { v = BigInteger.Max(0, v); var d = v - Balance; Balance = v; if (Changed != null) Changed(d.Sign * Fit(BigInteger.Abs(d))); }
+        /// <summary>Takes everything.</summary>
+        public void Empty() { Set(0); }
 
         /// <summary>Once per calendar day. Winding the clock back never pays again.</summary>
         public bool ClaimDaily(DateTime today)
@@ -44,9 +49,9 @@ namespace BeatGamesCasino.Logic
             LastDaily = d; Set(Balance + Daily); return true;
         }
         public bool TrySpend(long v) { if (v <= 0 || v > Balance) return false; Set(Balance - v); return true; }
-        public void Add(long v) { if (v > 0) Set(v >= Most - Balance ? Most : Balance + v); }
+        public void Add(long v) { if (v > 0) Set(Balance + v); }
         public long MapCleared(int goodCuts) { Add(goodCuts); return Math.Max(0, goodCuts); }
-        public long MapFailed() { long l = Math.Min(Balance, FailPenalty); if (l > 0) Set(Balance - l); return l; }
+        public long MapFailed() { long l = (long)BigInteger.Min(Balance, FailPenalty); if (l > 0) Set(Balance - l); return l; }
     }
 
     /// <summary>Cards are 0..51: rank = c % 13 (0 = ace), suit = c / 13 (spade, heart, club, diamond).</summary>

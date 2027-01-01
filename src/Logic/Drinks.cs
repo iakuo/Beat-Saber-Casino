@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 
 namespace BeatGamesCasino.Logic
 {
@@ -36,8 +37,9 @@ namespace BeatGamesCasino.Logic
         /// <summary>What the drinks add to (or take from) a finished game.</summary>
         public long Adjust(long stake, long paid)
         {
-            bool happy = HappyUntil > 0 && Seconds != null && Seconds() < HappyUntil; if (Drinks.Count == 0 && !happy || stake <= 0 || paid == stake) return 0; if (paid > stake) return (long)Math.Floor((paid - stake) * Math.Max(-1, Sum(d => d.Win) + (happy ? 1 : 0)) + 1e-6); return (long)Math.Floor((stake - paid) * (Sum(d => d.Back) - Sum(d => d.Extra)) + 1e-6);
+            bool happy = HappyUntil > 0 && Seconds != null && Seconds() < HappyUntil; if (Drinks.Count == 0 && !happy || stake <= 0 || paid == stake) return 0; if (paid > stake) return Cut((paid - stake) * Math.Max(-1, Sum(d => d.Win) + (happy ? 1 : 0)) + 1e-6); return Cut((stake - paid) * (Sum(d => d.Back) - Sum(d => d.Extra)) + 1e-6);
         }
+        static long Cut(double v) { return (long)Math.Max(-Biggest, Math.Min(Biggest, Math.Floor(v))); }
         /// <summary>While a host's happy hour lasts, winnings are doubled.</summary>
         public double HappyUntil; public Func<double> Seconds;
         /// <summary>A free drink. It never shortens one you already have.</summary>
@@ -54,12 +56,12 @@ namespace BeatGamesCasino.Logic
         /// <summary>A lower limit counts right away. Raising it or turning it off waits for tomorrow once you have gambled today, or it would not be much of a lock.</summary>
         public void SetLimit(long v) { Roll(); v = Math.Max(0, v); bool tighter = v > 0 && (Limit == 0 || v <= Limit); if (tighter || Limit == 0 || Gambled == 0) { Limit = v; NextLimit = -1; } else NextLimit = v; Touch(); }
         /// <summary>The most that can be bet right now.</summary>
-        public long Room { get { Roll(); return Limit == 0 ? Balance : Math.Min(Balance, Math.Max(0, Limit - Gambled)); } }
+        public long Room { get { Roll(); return (long)BigInteger.Min(Balance, Limit == 0 ? Most : Math.Min(Most, Math.Max(0, Limit - Gambled))); } }
         public bool Locked { get { Roll(); return Limit > 0 && Gambled >= Limit; } }
-        public bool TryBet(long v) { if (v > Room || !TrySpend(v)) return false; Gambled += v; return true; }
+        public bool TryBet(long v) { if (v > Room || !TrySpend(v)) return false; Gambled = Math.Min(Biggest, Gambled + v); return true; }
         public void Unbet(long v) { if (v <= 0) return; Gambled = Math.Max(0, Gambled - v); Add(v); }
         /// <summary>Takes up to v and says how much was really there. Never below zero.</summary>
-        public long Take(long v) { v = Math.Min(Math.Max(0, v), Balance); if (v > 0) Set(Balance - v); return v; }
+        public long Take(long v) { v = (long)BigInteger.Min(Math.Max(0, v), Balance); if (v > 0) Set(Balance - v); return v; }
         void Touch() { Set(Balance); }
     }
 }

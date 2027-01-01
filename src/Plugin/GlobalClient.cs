@@ -35,7 +35,7 @@ namespace BeatGamesCasino
             int n = lobby != null ? lobby.Others : 0; if (Mine(on, now)) { boardAt = Mathf.Min(boardAt, now); if (n > 0) Send(book.One(me)); } // tell everyone here at once
             if (n > others) sendAt = Mathf.Min(sendAt, now + 2); others = n; if (n > 0 && now > sendAt) { sendAt = now + 120; outbox.Clear(); outbox.AddRange(book.Pack()); } if (n == 0) outbox.Clear(); if (outbox.Count > 0 && now > pieceAt) { pieceAt = now + .4f; Send(outbox[0]); outbox.RemoveAt(0); }
             if (lobby != null && now >= boardAt && now > boardWas + 2) { boardAt = now + 60; boardWas = now; var p = book.Pack(3); if (p.Count == 3) p.Add(book.Fresh()); if (!lobby.Board(p)) boardAt = now + 1; }
-            if (show) { show = false; book.Tidy(ScoreBook.Now(), me); w.Top.Clear(); foreach (var e in book.Top(10)) w.Top.Add(new GlobalScores.Row { Id = e.Id.ToString(), Name = e.Name, Bloqs = e.Bloqs }); w.Players = book.Players; w.MyRank = book.Rank(me); c.WorldChanged(); }
+            if (show) { show = false; book.Tidy(ScoreBook.Now(), me); w.Top.Clear(); foreach (var e in book.Top(10)) w.Top.Add(new GlobalScores.Row { Id = e.Id.ToString(), Name = e.Name, Bloqs = Big.Open(e.Bloqs) }); w.Players = book.Players; w.MyRank = book.Rank(me); c.WorldChanged(); }
             w.Status = on && !swap ? "Join the open lobby to swap scores with others" : ""; if (dirty && now > saveAt) { saveAt = now + 30; Save(); }
         }
         /// <summary>Puts a player on the board the first time, unless they took themselves off it before. From then on the setting is theirs.</summary>
@@ -46,7 +46,7 @@ namespace BeatGamesCasino
         /// <summary>Keeps my own entry up to date. Returns whether there is something new to tell.</summary>
         bool Mine(bool on, float now)
         {
-            long v = Bank.Wallet.Balance; if (on) { if (v == told && now - toldAt < 600 || now - toldAt < 2 && told != long.MinValue) return false; if (!book.Put(me, SteamFriends.GetPersonaName(), v, ScoreBook.Now(), ScoreBook.Now())) return false; told = v; toldAt = now; Plugin.Settings.GlobalListed = true; return show = dirty = true; }
+            long v = Big.Code(Bank.Wallet.Balance); if (on) { if (v == told && now - toldAt < 600 || now - toldAt < 2 && told != long.MinValue) return false; if (!book.Put(me, SteamFriends.GetPersonaName(), v, ScoreBook.Now(), ScoreBook.Now())) return false; told = v; toldAt = now; Plugin.Settings.GlobalListed = true; return show = dirty = true; }
             else if (Plugin.Settings.GlobalListed) { var e = book.Find(me); uint t = ScoreBook.Now(); if (e != null && e.Time >= t) return false; book.Put(me, "", -1, t, t); told = long.MinValue; Plugin.Settings.GlobalListed = false; sendAt = 0; return show = dirty = true; } return false; // goes round like a score does, and takes you off every board it reaches
         }
     }

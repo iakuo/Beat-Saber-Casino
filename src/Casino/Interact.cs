@@ -14,6 +14,10 @@ namespace BeatGamesCasino
         bool Trigger(int i);
         Vector2 Stick(int i);
         bool Mouse { get; }               // played with a mouse, so the head is the only hand
+        int Emote { get; }                // the key of an emote that went down this frame, 1 to 9, only with a mouse
+        void HideHead(bool on);           // whether the player's own eyes skip what is only meant for third person cameras
+        bool Slap { get; }                // the key for a dap went down this frame, only with a mouse
+        bool Watches(Camera c);           // a first person camera of another mod that covers the screen, only with a mouse
         bool Pause { get; }               // the pause button went down this frame
         bool Run { get; }                 // sprint button held
         void Buzz(int i, float strength, float seconds);
@@ -31,7 +35,7 @@ namespace BeatGamesCasino
         public virtual bool WalkAnimation { get; set; } = true;
         public virtual bool DrainSpin { get; set; } = true; // apart from the walk-in: skipping the walk does not mean skipping the ride
         public virtual bool SnapTurn { get; set; } = true;
-        public virtual bool Vignette { get; set; } = true;
+        public virtual bool Vignette { get; set; } = true; public virtual bool ViewBobbing { get; set; } = true; public virtual bool Crosshair { get; set; } = true; public virtual bool DesktopBody { get; set; } = true; public virtual bool HeadsetBody { get; set; } = false; // only without a headset
         public virtual bool RichLight { get; set; } = true;
         public virtual bool Shadows { get; set; } = false; public virtual bool DeepLight { get; set; } = false; public virtual bool LightBeams { get; set; } = false; public virtual bool Fog { get; set; } = false; public virtual bool BeatSaberExtras { get; set; } = false; // the graphics options, for people with power to spare
         public virtual bool PartyView { get; set; } = true; // the restroom's party items may bend the picture
@@ -114,9 +118,11 @@ namespace BeatGamesCasino
         }
         /// <summary>This hand is on a button or holds something.</summary>
         public bool Busy(int i) { return hs[i].over != null || hs[i].held != null; }
+        /// <summary>The mouse points at something to pick up.</summary>
+        public bool Near { get; private set; }
         public void Tick()
         {
-            for (int i = 0; i < 2; i++)
+            Near = false; for (int i = 0; i < 2; i++)
             {
                 var h = hs[i]; var hand = host.Hand(i); if (hand == null) continue; // the hand model may be hidden by saber mods, so its visibility does not matter
                 bool d = host.Trigger(i); bool edge = d && !h.down, up = !d && h.down; h.down = d; h.p[h.n % 6] = host.Mouse && h.held != null ? hand.TransformPoint(h.grabPos) : hand.position; h.t[h.n++ % 6] = Time.time;
@@ -131,7 +137,7 @@ namespace BeatGamesCasino
                     if (any && host.Blocked(i, hand, info.distance)) edge = false; else if (any) host.Trace("Door clicked");
                     else { Vector3 to = Casino.I.MenuDoor.transform.position + Vector3.up * 1.3f - hand.position; float off = Vector3.Angle(hand.forward, to); if (off < 40) host.Trace("Trigger pulled near the door but not on it: " + off.ToString("0") + " degrees off, " + to.magnitude.ToString("0.0") + " m away, hand " + i + " at " + hand.position); }
                 }
-                h.dot.gameObject.SetActive(any && !bare); if (any) { h.dot.position = info.point; h.dot.localScale = Vector3.one * Mathf.Clamp(info.distance * .6f, .2f, 1.6f); }
+                Near |= g != null; h.dot.gameObject.SetActive(any && !bare && !(host.Mouse && Casino.I != null && Casino.I.Inside)); /* a crosshair does that there */ if (any) { h.dot.position = info.point; h.dot.localScale = Vector3.one * Mathf.Clamp(info.distance * .6f, .2f, 1.6f); }
                 if (h.over != hit) { if (h.over != null && h.over.Hover != null) h.over.Hover(false, Vector3.zero); h.over = hit; if (hit != null) host.Buzz(i, .25f, .02f); }
                 if (hit != null && hit.Hover != null) hit.Hover(true, hit.transform.InverseTransformPoint(info.point));
                 if (!edge) continue;

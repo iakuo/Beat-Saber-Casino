@@ -34,14 +34,14 @@ namespace BeatGamesCasino
             {
                 w.Put(Protocol); var me = Plugin.Meets; w.Put((byte)me.Major); w.Put((byte)me.Minor); w.Put((byte)me.Build); w.Put(Kind);
                 if (Kind == 1) { w.Put((byte)Station); w.Put((byte)D.Length); foreach (int d in D) w.Put(d); return; } if (Kind >= 2) { w.Put((byte)Station); w.Put((ushort)T.Length); w.Put(T); return; }
-                w.Put((byte)(S.Inside ? 1 : 0)); w.Put(S.Balance); if (!S.Inside) return; w.Put((short)S.Station); w.Put((byte)S.Seat); w.Put((ushort)S.Key); w.Put((byte)S.Drinks); w.Put((ushort)S.Toss); Col(w, S.A); Col(w, S.B); byte cell = Cell(S.H); w.Put(cell); Vector3 o = From(cell); Pos(w, S.H - o); Rot(w, S.Hr); Pos(w, S.L - o); Rot(w, S.Lr); Pos(w, S.R - o); Rot(w, S.Rr);
+                w.Put((byte)(S.Inside ? 1 : 0)); w.Put(Logic.Big.Code(S.Balance)); if (!S.Inside) return; w.Put((short)S.Station); w.Put((byte)S.Seat); w.Put((ushort)S.Key); w.Put((byte)S.Drinks); w.Put((ushort)S.Toss); Col(w, S.A); Col(w, S.B); byte cell = Cell(S.H); w.Put(cell); Vector3 o = From(cell); Pos(w, S.H - o); Rot(w, S.Hr); Pos(w, S.L - o); Rot(w, S.Lr); Pos(w, S.R - o); Rot(w, S.Rr);
             }
             public void Deserialize(NetDataReader r)
             {
                 var me = Plugin.Meets; if (r.GetByte() != Protocol || r.GetByte() != (byte)me.Major || r.GetByte() != (byte)me.Minor || r.GetByte() != (byte)me.Build) { Other = true; return; } Kind = r.GetByte();
                 if (Kind == 1) { Station = r.GetByte(); int n = r.GetByte(); if (n > 8) return; D = new int[n]; for (int i = 0; i < n; i++) D[i] = r.GetInt(); Valid = true; return; }
                 if (Kind >= 2 && Kind <= 8) { Station = r.GetByte(); int n = r.GetUShort(); if (n > 1400 || n > r.AvailableBytes) return; T = new byte[n]; r.GetBytes(T, n); Valid = true; return; }
-                if (Kind != 0) return; S.Inside = r.GetByte() == 1; S.Balance = Math.Max(-1, r.GetLong()); S.Hr = S.Lr = S.Rr = Quaternion.identity; if (S.Inside) { S.Station = r.GetShort(); S.Seat = r.GetByte(); S.Key = r.GetUShort(); S.Drinks = r.GetByte(); S.Toss = r.GetUShort(); S.A = Col(r); S.B = Col(r); S.Look = true; Vector3 o = From(r.GetByte()); S.H = Pos(r) + o; S.Hr = Rot(r); S.L = Pos(r) + o; S.Lr = Rot(r); S.R = Pos(r) + o; S.Rr = Rot(r); } Valid = true;
+                if (Kind != 0) return; S.Inside = r.GetByte() == 1; S.Balance = Logic.Big.Open(r.GetLong()); S.Hr = S.Lr = S.Rr = Quaternion.identity; if (S.Inside) { S.Station = r.GetShort(); S.Seat = r.GetByte(); S.Key = r.GetUShort(); S.Drinks = r.GetByte(); S.Toss = r.GetUShort(); S.A = Col(r); S.B = Col(r); S.Look = true; Vector3 o = From(r.GetByte()); S.H = Pos(r) + o; S.Hr = Rot(r); S.L = Pos(r) + o; S.Lr = Rot(r); S.R = Pos(r) + o; S.Rr = Rot(r); } Valid = true;
             }
         }
 

@@ -11,8 +11,8 @@ namespace BeatGamesCasino.Logic
     /// </summary>
     public class ScoreBook
     {
-        public class Entry { public ulong Id; public uint Time; public long Bloqs; public int Order; public string Name = ""; public bool Gone { get { return Bloqs < 0; } } }
-        public const int Keep = 300, Days = 60, Piece = 1300; const long Most = 1000000000000000; readonly Dictionary<ulong, Entry> all = new Dictionary<ulong, Entry>(); int order;
+        public class Entry { public ulong Id; public uint Time; public long Bloqs; /* as Big.Code */ public int Order; public string Name = ""; public bool Gone { get { return Bloqs < 0; } } }
+        public const int Keep = 300, Days = 60, Piece = 1300; const long Old = 1000000000000000; /* where versions before 1.11.3 cut everything off */ readonly Dictionary<ulong, Entry> all = new Dictionary<ulong, Entry>(); int order;
         public int Players { get { int n = 0; foreach (var e in all.Values) if (!e.Gone) n++; return n; } }
         public Entry Find(ulong id) { Entry e; return all.TryGetValue(id, out e) ? e : null; }
         public static uint Now() { return (uint)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds; }
@@ -21,8 +21,8 @@ namespace BeatGamesCasino.Logic
         /// <summary>Takes an entry if it is newer than what the book says. Returns whether anything changed.</summary>
         public bool Put(ulong id, string name, long bloqs, uint time, uint now)
         {
-            if (id == 0 || time > now + 600 || now > time && now - time > Days * 86400u) return false; Entry e; if (all.TryGetValue(id, out e) && e.Time >= time) return false;
-            all[id] = new Entry { Id = id, Order = ++order, Time = Math.Min(time, now), Bloqs = Math.Max(-1, Math.Min(Most, bloqs)), Name = bloqs < 0 ? "" : Clean(name) }; return true;
+            if (id == 0 || time > now + 600 || now > time && now - time > Days * 86400u) return false; Entry e; if (all.TryGetValue(id, out e) && (e.Time > time || e.Time == time && !(e.Bloqs == Old && bloqs > Old))) return false;
+            all[id] = new Entry { Id = id, Order = ++order, Time = Math.Min(time, now), Bloqs = Math.Max(-1, bloqs), Name = bloqs < 0 ? "" : Clean(name) }; return true;
         }
         /// <summary>Drops who has not been seen for a long time, and the smallest scores when the book is full.</summary>
         public void Tidy(uint now, ulong me)

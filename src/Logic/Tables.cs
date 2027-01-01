@@ -39,7 +39,7 @@ namespace BeatGamesCasino.Logic
             return note(a) && note(b) && note(c) ? Pays[AnyNote] : 0;
         }
         public static int[] Spin() { return new[] { Rng.Next(Stops), Rng.Next(Stops), Rng.Next(Stops) }; }
-        public static long Payout(long bet, int units) { return (long)Math.Min(Wallet.Most, (decimal)bet * units / 5); }
+        public static long Payout(long bet, int units) { return (long)Math.Min(Wallet.Biggest, (decimal)bet * units / 5); }
         public double Rtp() { long s = 0; for (int a = 0; a < Stops; a++) for (int b = 0; b < Stops; b++) for (int c = 0; c < Stops; c++) s += Evaluate(new[] { a, b, c }); return s / 5.0 / (Stops * Stops * Stops); }
     }
 
@@ -167,7 +167,9 @@ namespace BeatGamesCasino.Logic
     public static class Mines
     {
         public const int Cells = 25;
-        public static double Multiplier(int bombs, int opened) { double m = .97; for (int i = 0; i < opened; i++) m *= (Cells - i) / (double)(Cells - bombs - i); return opened == 0 ? 1 : m; }
+        /// <summary>The long shot: one note among 24 bombs. Pays x50, twice the even x25, because that is how it was asked for.</summary>
+        public const int All = 24; public const double Jackpot = 50;
+        public static double Multiplier(int bombs, int opened) { if (bombs == All && opened > 0) return Jackpot; double m = .97; for (int i = 0; i < opened; i++) m *= (Cells - i) / (double)(Cells - bombs - i); return opened == 0 ? 1 : m; }
         public static bool[] Place(int bombs) { var l = new List<int>(); for (int i = 0; i < Cells; i++) l.Add(i); Rng.Shuffle(l); var r = new bool[Cells]; for (int i = 0; i < bombs; i++) r[l[i]] = true; return r; }
     }
 
@@ -209,7 +211,7 @@ namespace BeatGamesCasino.Logic
         /// <summary>Whose slice the wheel stops on. x is where, from 0 to 1 around the wheel. The chance is exactly the share of the pot.</summary>
         public static int Pick(List<long> stakes, int seed, out double x) { double t = 0; foreach (long s in stakes) t += s; x = new Random(seed).NextDouble(); double at = x * t; for (int i = 0; i < stakes.Count; i++) { at -= stakes[i]; if (at < 0) return i; } return stakes.Count - 1; }
         public static double Rocket(int seed) { return Crash.PointFrom(Math.Max(1e-9, new Random(seed).NextDouble())); }
-        public static long Pay(long bet, int hundredths) { return (long)Math.Min(Wallet.Most, Math.Floor((decimal)bet * hundredths / 100)); }
+        public static long Pay(long bet, int hundredths) { return (long)Math.Min(Wallet.Biggest, Math.Floor((decimal)bet * hundredths / 100)); }
     }
 
     public static class Plinko

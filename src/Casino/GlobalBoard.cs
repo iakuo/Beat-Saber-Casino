@@ -6,7 +6,7 @@ using UnityEngine;
 namespace BeatGamesCasino
 {
     /// <summary>What the global leaderboard says right now. Filled by the plugin.</summary>
-    public class GlobalScores { public class Row { public string Id, Name; public long Bloqs; } public readonly List<Row> Top = new List<Row>(); public int Players, MyRank; public string MyId, Status = ""; public bool Open; }
+    public class GlobalScores { public class Row { public string Id, Name; public System.Numerics.BigInteger Bloqs; } public readonly List<Row> Top = new List<Row>(); public int Players, MyRank; public string MyId, Status = ""; public bool Open; }
 
     /// <summary>The richest players anywhere who chose to be listed.</summary>
     public class GlobalBoard : MonoBehaviour

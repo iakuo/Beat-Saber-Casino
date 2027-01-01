@@ -36,7 +36,7 @@ namespace BeatGamesCasino
         {
             get
             {
-                if (Time.unscaledTime < nextLeader) return leader; nextLeader = Time.unscaledTime + 1; leader = null; if (!Set.Multiplayer) return null; long top = Wallet.Balance; string who = "me"; int n = 1; foreach (var r in remotes.Values) { if (r.State.Balance < 0 || !r.Fresh || Double(r)) continue; n++; if (r.State.Balance > top) { top = r.State.Balance; who = r.Id; } else if (r.State.Balance == top) who = null; } return leader = n > 1 && top > 0 ? who : null;
+                if (Time.unscaledTime < nextLeader) return leader; nextLeader = Time.unscaledTime + 1; leader = null; if (!Set.Multiplayer) return null; var top = Wallet.Balance; string who = "me"; int n = 1; foreach (var r in remotes.Values) { if (r.State.Balance < 0 || !r.Fresh || Double(r)) continue; n++; if (r.State.Balance > top) { top = r.State.Balance; who = r.Id; } else if (r.State.Balance == top) who = null; } return leader = n > 1 && top > 0 ? who : null;
             }
         }
         /// <summary>Global rank by player id, 1 to 3. Filled from the global leaderboard.</summary>

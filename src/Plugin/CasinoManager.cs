@@ -60,8 +60,8 @@ namespace BeatGamesCasino
             fly.Hold(Fpfc && Casino != null && (Casino.Inside || Casino.Moving), fpfc); if (Casino != null) { bool here = Casino.Inside || Casino.Moving; if (!here) rigSaved = false; else if (rigSaved && rigFly != Fpfc) { Plugin.Log.Info("Switched between VR and FPFC inside the casino, going back to the menu"); Casino.ForceExit(); } if (Fpfc && Input.GetKeyDown(KeyCode.F8) && !Casino.Moving) { if (Casino.Inside) Casino.Exit(); else Casino.Enter(); } }
             if (Casino == null) { if (failed) return; try { Setup(); } catch (Exception e) { failed = true; Plugin.Log.Error(e); } return; }
             if (Time.unscaledTime > nextColour && !Casino.Inside && !Casino.Moving) { nextColour = Time.unscaledTime + 1; Color a, b; NoteColours(out a, out b); if (a != Mat.Red || b != Mat.Blue) { Plugin.Log.Info("Note colours changed, repainting the casino"); MultiplayerPlus.Forget(); net.Casino = null; UnityEngine.Object.Destroy(Casino.gameObject); Casino = null; return; } }
-            if (Casino.Inside) { float see = Casino.InArena ? 130 : 60; if (cam != null && cam.farClipPlane != see) cam.farClipPlane = see; /* the forest is 85 m from corner to corner */ Lasers(!Casino.Bare && !Casino.Moving); } else Lasers(!Casino.Moving); // the menu's cursor would hang in the open door
-            Grips(!(Casino.Inside && Casino.InArena && Casino.Blades));
+            if (Casino.Inside) { float see = Casino.InArena ? 130 : 60; if (cam != null && cam.farClipPlane != see) cam.farClipPlane = see; /* the forest is 85 m from corner to corner */ Lasers(!Casino.Bare && !Casino.Moving && !Fpfc); } else Lasers(!Casino.Moving); // the menu's cursor would hang in the open door
+            Grips(!(Casino.Inside && (Fpfc || Casino.OwnBody || Casino.InArena && Casino.Blades)));
             if (Bank.News != null) { Casino.Flash(Bank.News); Bank.News = null; }
             if (Time.unscaledTime > nextDaily) { nextDaily = Time.unscaledTime + (Casino.Inside ? 2 : 30); Bank.Daily(); Bank.Save(); }
         }
@@ -127,17 +127,23 @@ namespace BeatGamesCasino
             var up = c.transform.parent; if (palm[i] == null) palm[i] = new GameObject("BeatGamesCasino palm").transform; if (palm[i].parent != up) palm[i].SetParent(up, false); palm[i].localPosition = p + q * o.position; palm[i].localRotation = q * o.rotation; return palm[i];
         }
         public bool Trigger(int i) { if (Fpfc) return i == 1 && Input.GetMouseButton(0); var c = Ctl(i); return c != null && c.triggerValue > .7f; }
-        public Vector2 Stick(int i) { if (Fpfc) return i != 0 ? Vector2.zero : new Vector2((Input.GetKey(KeyCode.D) ? 1 : 0) - (Input.GetKey(KeyCode.A) ? 1 : 0), (Input.GetKey(KeyCode.W) ? 1 : 0) - (Input.GetKey(KeyCode.S) ? 1 : 0)); var c = Ctl(i); return c != null ? c.thumbstick : Vector2.zero; }
+        public Vector2 Stick(int i) { if (Fpfc) return i != 0 ? Vector2.zero : new Vector2(Keys(KeyCode.D, KeyCode.RightArrow) - Keys(KeyCode.A, KeyCode.LeftArrow), Keys(KeyCode.W, KeyCode.UpArrow) - Keys(KeyCode.S, KeyCode.DownArrow)); var c = Ctl(i); return c != null ? c.thumbstick : Vector2.zero; }
+        static int Keys(KeyCode a, KeyCode b) { return Input.GetKey(a) || Input.GetKey(b) ? 1 : 0; }
         /// <summary>Played with a mouse, without a headset.</summary>
         public bool Mouse { get { return Fpfc; } }
-        /// <summary>The same button that pauses a map, or P without a headset.</summary>
-        public bool Pause { get { return Fpfc ? Input.GetKeyDown(KeyCode.P) : vr.GetMenuButtonDown(); } }
+        public int Emote { get { if (Fpfc) for (int i = 1; i <= Casino.Emotes; i++) if (Input.GetKeyDown(KeyCode.Alpha0 + i) || Input.GetKeyDown(KeyCode.Keypad0 + i)) return i; return 0; } }
+        bool hidHead;
+        public void HideHead(bool on) { const int bit = 1 << Casino.ThirdPerson; if (cam == null) return; if (on) { if ((cam.cullingMask & bit) != 0) { cam.cullingMask &= ~bit; hidHead = true; } } else if (hidHead) { cam.cullingMask |= bit; hidHead = false; } }
+        public bool Slap { get { return Fpfc && (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.E)); } }
+        public bool Watches(Camera c) { return Fpfc && cam2.Shows(c); }
+        /// <summary>The same button that pauses a map, or Esc or P without a headset.</summary>
+        public bool Pause { get { return Fpfc ? Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P) : vr.GetMenuButtonDown(); } }
         /// <summary>Left stick pressed in. Asked for in two ways, because headsets and runtimes report it differently.</summary>
         public bool Run
         {
             get
             {
-                if (Fpfc) return Input.GetKey(KeyCode.LeftShift); bool on = false; var d = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand); if (d.isValid) d.TryGetFeatureValue(CommonUsages.primary2DAxisClick, out on);
+                if (Fpfc) return Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift); bool on = false; var d = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand); if (d.isValid) d.TryGetFeatureValue(CommonUsages.primary2DAxisClick, out on);
                 if (!on) { if (runAction == null) { runAction = new UnityEngine.InputSystem.InputAction("casino run", UnityEngine.InputSystem.InputActionType.Button); foreach (var c in new[] { "thumbstickClicked", "primary2DAxisClick", "joystickClicked", "thumbstickPressed" }) UnityEngine.InputSystem.InputActionSetupExtensions.AddBinding(runAction, "<XRController>{LeftHand}/" + c); runAction.Enable(); } on = runAction.ReadValue<float>() > .5f; }
                 if (on && !runSeen) { runSeen = true; Plugin.Log.Info("Sprint button works"); } return on;
             }
@@ -151,7 +157,7 @@ namespace BeatGamesCasino
         public void SaveRig()
         {
             rigSaved = true; rigFly = Fpfc && fly.Save(head); if (!rigFly) { rigPos = origin.localPosition; rigRot = origin.localRotation; } cam2.Begin(Space);
-            if (rigFly) { cam2.Shift(fly.Move(Vector3.up * (origin.position.y + 1.65f - head.position.y))); Plugin.Log.Info("FPFC: WASD walks, Shift runs, left mouse button clicks, P opens the menu, F8 goes in and out"); }
+            if (rigFly) { cam2.Shift(fly.Move(Vector3.up * (origin.position.y + 1.65f - head.position.y))); Plugin.Log.Info("FPFC: WASD walks, Shift runs, left mouse button clicks, right mouse button or E daps, 1 to 9 are emotes, Esc or P opens the menu, F8 goes in and out"); }
         }
         public void RestoreRig() { if (rigFly) { cam2.Shift(fly.Restore()); return; } origin.localPosition = rigPos; origin.localRotation = rigRot; cam2.End(Space); }
         public bool Blocked(int i, Transform hand, float distance)
@@ -169,6 +175,7 @@ namespace BeatGamesCasino
             static CasinoSettings S { get { return Plugin.Settings; } }
             [UIValue("drain")] bool Drain { get => S.DrainSpin; set => S.DrainSpin = value; }
             [UIValue("walk")] bool Walk { get => S.WalkAnimation; set => S.WalkAnimation = value; }
+            [UIValue("bob")] bool ViewBob { get => S.ViewBobbing; set => S.ViewBobbing = value; } [UIValue("cross")] bool Cross { get => S.Crosshair; set => S.Crosshair = value; } [UIValue("bodyd")] bool BodyD { get => S.DesktopBody; set => S.DesktopBody = value; } [UIValue("bodyv")] bool BodyV { get => S.HeadsetBody; set => S.HeadsetBody = value; }
             [UIValue("snap")] bool Snap { get => S.SnapTurn; set => S.SnapTurn = value; }
             [UIValue("richlight")] bool RichLight { get => S.RichLight; set => S.RichLight = value; }
             [UIValue("shadows")] bool Shadows { get => S.Shadows; set => S.Shadows = value; } [UIValue("deep")] bool Deep { get => S.DeepLight; set => S.DeepLight = value; } [UIValue("beams")] bool Beams { get => S.LightBeams; set => S.LightBeams = value; } [UIValue("fog")] bool Fog { get => S.Fog; set => S.Fog = value; } [UIValue("extras")] bool Extras { get => S.BeatSaberExtras; set => S.BeatSaberExtras = value; } [UIValue("partyview")] bool PartyView { get => S.PartyView; set => S.PartyView = value; }

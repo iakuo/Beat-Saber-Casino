@@ -104,26 +104,27 @@ namespace BeatGamesCasino
         {
             var s = new List<string> { "<color=#ffffff>HITS</color>" }; for (int k = 1; k <= count; k++) { double v = Keno.Pay(count, k); if (v > 0) s.Add((k == h ? "<color=#ffffff>" : "<color=#ffc04a>") + k + "   x" + v.ToString("#,0.#") + "</color>"); } pay.text = string.Join("\n", s);
         }
-        void Start_() { if (run || picks.Count == 0 || !Stake(Bet)) return; var d = Luck(Keno.Draw, q => (long)(Keno.Pay(picks.Count, q.Count(x => picks.Contains(x - 1))) * 1000)); int h = d.Count(x => picks.Contains(x - 1)); Owe((long)Math.Floor(Bet * Keno.Pay(picks.Count, h) + 1e-6)); StartCoroutine(Draw(d, h)); }
+        void Start_() { if (run || picks.Count == 0 || !Stake(Bet)) return; var d = Luck(Keno.Draw, q => (long)(Keno.Pay(picks.Count, q.Count(x => picks.Contains(x - 1))) * 1000)); int h = d.Count(x => picks.Contains(x - 1)); Owe(Wallet.Fit(Bet * Keno.Pay(picks.Count, h) + 1e-6)); StartCoroutine(Draw(d, h)); }
         IEnumerator Draw(int[] d, int h) { run = Busy = true; Say("Drawing..."); for (int n = 1; n <= 20; n++) { bool good = picks.Contains(d[n - 1] - 1); Paint(d, n); C.Sfx.Play(good ? "cash" : "peg", Screen.position, good ? .6f : .4f, good ? 1 : .8f + n * .02f); yield return new WaitForSeconds(.13f); } run = Busy = false; Share(h); Settle("Hit " + h + " of " + picks.Count); play.On = true; }
     }
 
     public class MinesMachine : ScreenGame
     {
         Grid g; bool[] bomb; readonly bool[] open = new bool[25]; int n, bombs = 3; bool live; long unit; Btn start, cash; TextMeshPro info; static readonly Color Shut = Mat.Hex(0x34406e);
-        protected override void Build(MB b) { Cabinet(b, Mat.Red); g = new Grid(Screen, new Vector3(-.15f, -.035f, -.008f), 5, 5, .094f, Ui, Click); info = Kit.Text(Screen, "", new Vector3(.26f, -.03f, -.012f), .034f, Color.white, .3f); info.rectTransform.sizeDelta = new Vector2(.3f, .4f); start = Btn.Make(Deck, "START", new Vector3(.34f, .03f), .15f, .085f, Go_, Begin); cash = Btn.Make(Deck, "CASH OUT", new Vector3(.17f, .03f), .16f, .085f, Gold, Cash); Btn m = null; m = Btn.Make(Deck, "3 BOMBS", new Vector3(-.24f, .03f), .22f, .065f, Red, () => { if (live) return; bombs = bombs == 3 ? 5 : bombs == 5 ? 10 : 3; m.Text = bombs + " BOMBS"; Info(); }); DeckBase(); }
-        protected override void Idle() { live = false; for (int i = 0; i < 25; i++) g.Set(i, 97, Shut, .35f); g.Apply(); start.On = true; cash.On = false; n = 0; Info(); Say("Find the notes, dodge the bombs"); }
+        protected override void Build(MB b) { Cabinet(b, Mat.Red); g = new Grid(Screen, new Vector3(-.15f, -.035f, -.008f), 5, 5, .094f, Ui, Click); info = Kit.Text(Screen, "", new Vector3(.26f, -.03f, -.012f), .034f, Color.white, .3f); info.rectTransform.sizeDelta = new Vector2(.3f, .4f); start = Btn.Make(Deck, "START", new Vector3(.34f, .03f), .15f, .085f, Go_, Begin); cash = Btn.Make(Deck, "CASH OUT", new Vector3(.17f, .03f), .16f, .085f, Gold, Cash); Btn m = null; m = Btn.Make(Deck, "3 BOMBS", new Vector3(-.24f, .03f), .22f, .065f, Red, () => { if (live) return; bombs = bombs == 3 ? 5 : bombs == 5 ? 10 : bombs == 10 ? Mines.All : 3; m.Text = bombs + " BOMBS"; Info(); Hint(); }); DeckBase(); }
+        protected override void Idle() { live = false; for (int i = 0; i < 25; i++) g.Set(i, 97, Shut, .35f); g.Apply(); start.On = true; cash.On = false; n = 0; Info(); Hint(); }
+        void Hint() { Say(bombs == Mines.All ? "One note, 24 bombs. Find it for x50!" : "Find the notes, dodge the bombs"); }
         long Worth { get { return Wallet.Fit(unit * Mines.Multiplier(bombs, n) + 1e-6); } }
         void Info() { info.text = "<color=#8fa0d8>NEXT NOTE</color>\nx" + Mines.Multiplier(bombs, Math.Min(n + 1, 25 - bombs)).ToString("#,0.00") + (n > 0 ? "\n\n<color=#8fa0d8>WORTH</color>\n<color=#ffc04a>" + Kit.N(Worth) + "</color>" : ""); }
         protected override int[] Pack() { return new[] { bombs, n, (int)unit, (int)(unit >> 32) }; }
-        protected override void Unpack(int[] v) { if (v.Length < 4 || v[0] != 3 && v[0] != 5 && v[0] != 10 || v[1] < 0 || v[1] > 25 - v[0]) return; long bet = Join(v, 1); info.text = "<color=#8fa0d8>NEXT NOTE</color>\nx" + Mines.Multiplier(v[0], Math.Min(v[1] + 1, 25 - v[0])).ToString("#,0.00") + (v[1] > 0 ? "\n\n<color=#8fa0d8>WORTH</color>\n<color=#ffc04a>" + Kit.N((long)Math.Floor(bet * Mines.Multiplier(v[0], v[1]) + 1e-6)) + "</color>" : ""); }
+        protected override void Unpack(int[] v) { if (v.Length < 4 || v[0] != 3 && v[0] != 5 && v[0] != 10 && v[0] != Mines.All || v[1] < 0 || v[1] > 25 - v[0]) return; long bet = Join(v, 1); info.text = "<color=#8fa0d8>NEXT NOTE</color>\nx" + Mines.Multiplier(v[0], Math.Min(v[1] + 1, 25 - v[0])).ToString("#,0.00") + (v[1] > 0 ? "\n\n<color=#8fa0d8>WORTH</color>\n<color=#ffc04a>" + Kit.N(Wallet.Fit(bet * Mines.Multiplier(v[0], v[1]) + 1e-6)) + "</color>" : ""); }
         void Begin() { if (live || !Stake(Bet)) return; Idle(); unit = Bet; bomb = Mines.Place(bombs); Array.Clear(open, 0, 25); live = Busy = true; start.On = false; Info(); }
         void Click(int i)
         {
             if (!live || open[i]) return; int lk = C.Wallet.Luck; if (lk != 0 && bomb[i] == lk > 0 && 25 - n - bombs > 0 && Rng.Unit() * (25 - n) < (lk > 0 ? 25 - n - bombs : bombs)) { var sw = new List<int>(); for (int q = 0; q < 25; q++) if (q != i && !open[q] && bomb[q] != bomb[i]) sw.Add(q); if (sw.Count > 0) { int q = sw[Rng.Next(sw.Count)]; bool t = bomb[q]; bomb[q] = bomb[i]; bomb[i] = t; } } open[i] = true; if (bomb[i]) { live = false; C.Sfx.Play("explode", Screen.position); End(i); Share(0, n); Settle("Boom! After " + n + (n == 1 ? " note" : " notes")); return; }
             n++; g.Set(i, 99, Mat.Hex(0x39e08e), .8f); g.Apply(); C.Sfx.Play("cash", Screen.position, .5f, .9f + n * .05f); cash.On = true; Info(); if (n == 25 - bombs) Cash();
         }
-        void Cash() { if (!live || n == 0) return; live = false; Owe(Worth); End(-1); Share(1, n); Settle("Cashed out at x" + Mines.Multiplier(bombs, n).ToString("#,0.00")); }
+        void Cash() { if (!live || n == 0) return; live = false; Owe(Worth); End(-1); Share(1, n); Settle(bombs == Mines.All ? "YOU FOUND IT! x50" : "Cashed out at x" + Mines.Multiplier(bombs, n).ToString("#,0.00")); }
         void End(int boom) { for (int i = 0; i < 25; i++) if (bomb[i]) g.Set(i, 98, i == boom ? Mat.Red : Mat.Hex(0x802038), i == boom ? 1 : .5f); else if (!open[i]) g.Set(i, 99, Mat.Hex(0x2a5a50), .3f); g.Apply(); Busy = false; start.On = true; cash.On = false; }
         protected override void Abandon() { if (live) { if (n > 0) Owe(Worth); else Refund(unit); live = false; } }
     }
@@ -212,7 +213,7 @@ namespace BeatGamesCasino
         }
         static Color Col(int i) { return Color.Lerp(Mat.Hex(0x3a4c9c), i < 6 ? Mat.Red : Mat.Blue, Mathf.Abs(i - 6) / 4f); }
         protected override void Idle() { foreach (var t in live) { t.gameObject.SetActive(false); pool[kind[t]].Push(t); } live.Clear(); falling = 0; Say("Drop a note. Drop a few!"); }
-        void Drop() { if (falling >= 12 || !Stake(Bet)) return; int path = Luck(Plinko.Path, q => (long)(Plinko.Pays[Plinko.Slot(q)] * 1000)); long w = (long)Math.Floor(Bet * Plinko.Pays[Plinko.Slot(path)] + 1e-6); Owe(w); Share(path); C.Sfx.Play("plinko_drop", transform.position + Vector3.up * 2.2f, .6f); StartCoroutine(Fall(path, Bet, w, true)); }
+        void Drop() { if (falling >= 12 || !Stake(Bet)) return; int path = Luck(Plinko.Path, q => (long)(Plinko.Pays[Plinko.Slot(q)] * 1000)); long w = Wallet.Fit(Bet * Plinko.Pays[Plinko.Slot(path)] + 1e-6); Owe(w); Share(path); C.Sfx.Play("plinko_drop", transform.position + Vector3.up * 2.2f, .6f); StartCoroutine(Fall(path, Bet, w, true)); }
         protected override string LoseSound { get { return null; } } // the landing already has its own sound
         static readonly int[] Scale = { 0, 2, 4, 7, 9 }; float nextPlink;
         /// <summary>Each row is the next note of a five-note scale, so a falling ball climbs a tune and any number of balls stay in harmony.</summary>

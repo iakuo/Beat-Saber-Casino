@@ -292,7 +292,9 @@ namespace BeatGamesCasino
         public static readonly MaterialPropertyBlock Block = new MaterialPropertyBlock();
         public static void Tint(Renderer r, Color c, float glow) { Block.Clear(); Block.SetColor("_Color", c); Block.SetFloat("_Glow", glow); r.SetPropertyBlock(Block); }
         public static float Ease(float x) { x = Mathf.Clamp01(x); return x * x * (3 - 2 * x); }
-        public static string N(long v) { return v.ToString("N0", System.Globalization.CultureInfo.InvariantCulture); }
+        /// <summary>A number the way signs and boards show it: every digit below a million, then short, like 2.5B. Rounded down, so it never shows more than there is.</summary>
+        public static string N(System.Numerics.BigInteger v) { return Logic.Short.N(v); }
+        public static string Full(long v) { return v.ToString("N0", System.Globalization.CultureInfo.InvariantCulture); }
     }
 
     public static class Lights

@@ -5,6 +5,10 @@
   <dropdown-list-setting text='Daily gambling limit' value='limit' options='limits' apply-on-change='true' hover-hint='Once you have bet this much in a day, betting locks until tomorrow. Raising it after you have started gambling also waits until tomorrow'></dropdown-list-setting>
   <toggle-setting text='Snap turning' value='snap' apply-on-change='true' hover-hint='Off means smooth turning'></toggle-setting>
   <slider-setting text='Smooth turning speed' value='turn' min='30' max='360' increment='10' formatter='degrees' apply-on-change='true' hover-hint='How fast the right stick turns you. Only used when snap turning is off'></slider-setting>
+  <toggle-setting text='Desktop: view bobbing' value='bob' apply-on-change='true' hover-hint='Without a headset, your view moves a little with each step'></toggle-setting>
+  <toggle-setting text='Desktop: crosshair' value='cross' apply-on-change='true' hover-hint='Without a headset, shows where you point. It gets a gold ring on things you can click'></toggle-setting>
+  <toggle-setting text='Desktop: show my avatar' value='bodyd' apply-on-change='true' hover-hint='Without a headset, you see your own Beat Saber avatar when you look down'></toggle-setting>
+  <toggle-setting text='VR: show my avatar' value='bodyv' apply-on-change='true' hover-hint='With a headset, you see your own Beat Saber avatar instead of the controllers'></toggle-setting>
   <toggle-setting text='Richer lighting' value='richlight' apply-on-change='true' hover-hint='Neon light in your note colors, a glossy floor and color haze inside the casino'></toggle-setting>
   <toggle-setting text='Graphics: shadows' value='shadows' apply-on-change='true' hover-hint='Lamps throw real shadows. Costs some performance'></toggle-setting>
   <toggle-setting text='Graphics: deeper lighting' value='deep' apply-on-change='true' hover-hint='Stronger lamps, darker corners, and neon that colors what stands next to it'></toggle-setting>

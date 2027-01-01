@@ -68,7 +68,7 @@ namespace BeatGamesCasino
             Kit.Text(coin, "H", new Vector3(0, .0095f, 0), .075f, Color.white, .15f, TextAlignmentOptions.Center, Quaternion.Euler(90, 0, 0)); Kit.Text(coin, "T", new Vector3(0, -.0095f, 0), .075f, Color.white, .15f, TextAlignmentOptions.Center, Quaternion.Euler(-90, 0, 0)); streak = Kit.Text(transform, "", new Vector3(0, 1.88f, .47f), .06f, Color.white, 1); coin.localPosition = Rest;
         }
         protected override void Idle() { coin.localPosition = Rest; coin.localRotation = Quaternion.identity; Say("Call it! Pays x" + Pays.ToString("0.00")); }
-        void Toss(int pick) { if (Run && Busy || !Stake(Bet)) return; Mine(); int r = Luck(() => Rng.Next(2), q => q == pick ? 1 : 0); if (r == pick) Owe((long)Math.Floor(Bet * Pays + 1e-6)); Share(pick, r); StartCoroutine(Flip(r, pick, true)); }
+        void Toss(int pick) { if (Run && Busy || !Stake(Bet)) return; Mine(); int r = Luck(() => Rng.Next(2), q => q == pick ? 1 : 0); if (r == pick) Owe(Wallet.Fit(Bet * Pays + 1e-6)); Share(pick, r); StartCoroutine(Flip(r, pick, true)); }
         public override void Remote(int[] d) { if (!Run && d.Length > 1 && d[0] >= 0 && d[0] < 2 && d[1] >= 0 && d[1] < 2) StartCoroutine(Flip(d[1], d[0], false)); }
         IEnumerator Flip(int r, int pick, bool mine)
         {
@@ -95,7 +95,7 @@ namespace BeatGamesCasino
         void Press(int i)
         {
             if (i == 0) { if (Busy || !Stake(Bet)) return; Busy = true; picked = false; Buttons(); int seed = Rng.Next(1 << 20); Share(0, seed); StartCoroutine(Shuffle(seed, true)); return; }
-            if (!choose) return; choose = false; picked = true; Buttons(); int pick = i - 1, at = Luck(() => Rng.Next(3), q => q == pick ? 1 : 0); if (at == pick) Owe((long)Math.Floor(Staked * Pays + 1e-6)); Share(1, pick, at); StartCoroutine(Reveal(pick, at, true));
+            if (!choose) return; choose = false; picked = true; Buttons(); int pick = i - 1, at = Luck(() => Rng.Next(3), q => q == pick ? 1 : 0); if (at == pick) Owe(Wallet.Fit(Staked * Pays + 1e-6)); Share(1, pick, at); StartCoroutine(Reveal(pick, at, true));
         }
         public override void Remote(int[] d) { if (d.Length < 2) return; if (d[0] == 0) { StopAllCoroutines(); StartCoroutine(Shuffle(d[1], false)); } else if (d[0] == 1 && d.Length > 2 && d[1] >= 0 && d[1] < 3 && d[2] >= 0 && d[2] < 3) { StopAllCoroutines(); StartCoroutine(Reveal(d[1], d[2], false)); } }
         IEnumerator Shuffle(int seed, bool mine)
@@ -123,7 +123,7 @@ namespace BeatGamesCasino
         }
         void Rest(int i, int v) { die[i].localPosition = new Vector3((i < 2 ? -.27f : .27f) + (i % 2 == 0 ? -.07f : .07f), Top + .0375f, .26f + (i % 2 == 0 ? .03f : -.03f)); die[i].localRotation = DiceKit.Show(v, i * 37 + 12); }
         protected override void Idle() { you.text = "YOU"; house.text = "HOUSE"; for (int i = 0; i < 4; i++) Rest(i, i + 2); Say("Beat the house. Pays x" + Pays.ToString("0.00") + ", ties return your bet"); }
-        void Roll() { if (Run && Busy || !Stake(Bet)) return; Mine(); int[] r = Luck(() => new[] { Rng.Next(6) + 1, Rng.Next(6) + 1, Rng.Next(6) + 1, Rng.Next(6) + 1 }, q => q[0] + q[1] - q[2] - q[3]); int d = r[0] + r[1] - r[2] - r[3]; Owe(d > 0 ? (long)Math.Floor(Bet * Pays + 1e-6) : d == 0 ? Bet : 0); Share(r); StartCoroutine(Throw(r, true)); }
+        void Roll() { if (Run && Busy || !Stake(Bet)) return; Mine(); int[] r = Luck(() => new[] { Rng.Next(6) + 1, Rng.Next(6) + 1, Rng.Next(6) + 1, Rng.Next(6) + 1 }, q => q[0] + q[1] - q[2] - q[3]); int d = r[0] + r[1] - r[2] - r[3]; Owe(d > 0 ? Wallet.Fit(Bet * Pays + 1e-6) : d == 0 ? Bet : 0); Share(r); StartCoroutine(Throw(r, true)); }
         public override void Remote(int[] d) { if (!Run && d.Length == 4 && d.All(x => x >= 1 && x <= 6)) StartCoroutine(Throw(d, false)); }
         IEnumerator Throw(int[] r, bool mine)
         {

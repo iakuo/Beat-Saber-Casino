@@ -67,7 +67,7 @@ namespace BeatGamesCasino
         {
             if (!Awake && Plugin.Settings.Multiplayer) return true; var c = Casino.I; if (c == null || !c.Inside) { stood = true; sh = p_HeadPosition; shr = p_HeadRotation; sl = p_LeftHandPosition; slr = p_LeftHandRotation; sr = p_RightHandPosition; srr = p_RightHandRotation; }
             if (!Plugin.Settings.Multiplayer) { if (c == null || !c.Inside) return true; if (!stood) return false; p_HeadPosition = sh; p_HeadRotation = shr; p_LeftHandPosition = sl; p_LeftHandRotation = slr; p_RightHandPosition = sr; p_RightHandRotation = srr; return true; }
-            if (broken) return true; int notes = (int)Math.Min(int.MaxValue, Bank.Wallet.Balance); ulong d = (uint)notes | (ulong)Check(notes) << 31;
+            if (broken) return true; if (c != null && c.Inside && c.Host.Mouse) { c.DeskHand(p_HeadPosition, p_HeadRotation, 0, out p_LeftHandPosition, out p_LeftHandRotation); c.DeskHand(p_HeadPosition, p_HeadRotation, 1, out p_RightHandPosition, out p_RightHandRotation); c.EmoteHead(ref p_HeadPosition, ref p_HeadRotation); } int notes = Logic.Big.Tiny(Bank.Wallet.Balance); ulong d = (uint)notes | (ulong)Check(notes) << 31;
             p_HeadPosition.x = Put(p_HeadPosition.x, d); p_HeadPosition.y = Put(p_HeadPosition.y, d >> 8); p_LeftHandPosition.x = Put(p_LeftHandPosition.x, d >> 16); p_LeftHandPosition.y = Put(p_LeftHandPosition.y, d >> 24); p_RightHandPosition.x = Put(p_RightHandPosition.x, d >> 32); p_RightHandPosition.y = Put(p_RightHandPosition.y, d >> 40); return true;
         }
         [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Explicit)] struct Bits { [System.Runtime.InteropServices.FieldOffset(0)] public float F; [System.Runtime.InteropServices.FieldOffset(0)] public uint U; }
@@ -94,8 +94,8 @@ namespace BeatGamesCasino
                 {
                     var p = e.Value; if (!p.Inside && p.Balance < 0 || e.Key == my || now - p.At > 5000) { gone.Add(e.Key); continue; } Known k;
                     if (!shown.TryGetValue(e.Key, out k)) { var a = new object[] { e.Key, null }; if (!(bool)find.Invoke(null, a) || a[1] == null) continue; shown[e.Key] = k = new Known { Id = "mp+" + e.Key, Name = pName.GetValue(a[1]) as string }; Plugin.Log.Info("Multiplayer+ player with the casino mod joined the board"); }
-                    if (k.Last == p) continue; k.Last = p; if (!p.Inside) { c.RemoteState(k.Id, k.Name, new AvatarState { Balance = p.Balance, Station = -1, Hr = Quaternion.identity, Lr = Quaternion.identity, Rr = Quaternion.identity }); continue; }
-                    var q = Quaternion.Inverse(c.Hall.rotation); var s = new AvatarState { Inside = true, Balance = p.Balance, Station = -1, H = c.Hall.InverseTransformPoint(p.H), L = c.Hall.InverseTransformPoint(p.L), R = c.Hall.InverseTransformPoint(p.R), Hr = q * p.Hr, Lr = q * p.Lr, Rr = q * p.Rr }; s.Station = c.StationAt(s.H); c.RemoteState(k.Id, k.Name, s);
+                    if (k.Last == p) continue; k.Last = p; if (!p.Inside) { c.RemoteState(k.Id, k.Name, new AvatarState { Balance = Logic.Big.Untiny(p.Balance), Station = -1, Hr = Quaternion.identity, Lr = Quaternion.identity, Rr = Quaternion.identity }); continue; }
+                    var q = Quaternion.Inverse(c.Hall.rotation); var s = new AvatarState { Inside = true, Balance = Logic.Big.Untiny(p.Balance), Station = -1, H = c.Hall.InverseTransformPoint(p.H), L = c.Hall.InverseTransformPoint(p.L), R = c.Hall.InverseTransformPoint(p.R), Hr = q * p.Hr, Lr = q * p.Lr, Rr = q * p.Rr }; s.Station = c.StationAt(s.H); c.RemoteState(k.Id, k.Name, s);
                 }
                 foreach (uint id in gone) { Pose x; poses.TryRemove(id, out x); Known k; if (shown.TryGetValue(id, out k)) { shown.Remove(id); c.RemoteLeft(k.Id); } }
             }

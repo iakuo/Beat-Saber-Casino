@@ -26,7 +26,7 @@ namespace BeatGamesCasino
 
         protected bool Stake(long v) { if (Locked) { C.Sfx.Play("denied", transform.position + Vector3.up, .6f); return false; } if (!Seated()) { C.Sfx.Play("denied", transform.position + Vector3.up, .6f); Say("This table is full"); return false; } Touch(); if (C.Wallet.TryBet(v)) { Staked += v; Taken += v; C.Sfx.Play("chip1", transform.position + Vector3.up, .7f); return true; } C.Sfx.Play("denied", transform.position + Vector3.up, .6f); Say(C.Wallet.Locked ? "You reached your daily limit. Betting opens again tomorrow" : v > C.Wallet.Room && v <= C.Wallet.Balance ? "That would go over your daily limit" : C.Wallet.Balance == 0 ? "Out of Bloqs! Clear maps to earn more" : "Not enough Bloqs for that bet", Red); return false; }
         protected void Refund(long v) { if (v <= 0) return; Staked -= v; Returned += v; C.Wallet.Unbet(v); }
-        protected void Owe(long v) { owed += v; }
+        protected void Owe(long v) { owed = Math.Min(Wallet.Biggest, owed + Math.Max(0, Math.Min(Wallet.Biggest, v))); }
         protected long TakeOwed() { long o = owed; owed = 0; return o; }
         /// <summary>Every finished bet: game, staked, paid back, result. Goes to the log so a payout can always be checked.</summary>
         public static Action<Station, long, long, string> Settled; public long Taken, Returned;
@@ -36,7 +36,7 @@ namespace BeatGamesCasino
         protected virtual string LoseSound { get { return "lose"; } }
         protected void Settle(string msg)
         {
-            long extra = 0, o = Math.Min(owed, Wallet.Most), s = Staked; owed = 0; Staked = 0; if (s > 0) { long x = Perks ? C.Wallet.Adjust(s, o) : 0; if (Perks) C.Wallet.GamePlayed(); if (o + x >= 0) o = Math.Min(o + x, Wallet.Most); else { extra = C.Wallet.Take(-(o + x)); o = 0; Returned -= extra; } } Net = o - extra - s; NetAt = Time.time; if (Settled != null) Settled(this, s, o - extra, msg); Returned += o; if (o > 0) C.Wallet.Add(o); Vector3 p = transform.position + Vector3.up * 1.2f;
+            long extra = 0, o = owed, s = Staked; owed = 0; Staked = 0; if (s > 0) { long x = Perks ? C.Wallet.Adjust(s, o) : 0; if (Perks) C.Wallet.GamePlayed(); if (o + x >= 0) o = Math.Min(o + x, Wallet.Biggest); else { extra = C.Wallet.Take(-(o + x)); o = 0; Returned -= extra; } } Net = o - extra - s; NetAt = Time.time; if (Settled != null) Settled(this, s, o - extra, msg); Returned += o; if (o > 0) C.Wallet.Add(o); Vector3 p = transform.position + Vector3.up * 1.2f;
             if (o > s) { Say(msg + "\n<color=#ffc04a>+" + Kit.N(o - s) + " Bloqs</color>  on " + Kit.N(s), Color.white); C.Win(p, transform, o - s, s); }
             else if (o == s && s > 0) { Say(msg + "\nBet returned", Color.white); C.Sfx.Play("chip2", p); }
             else if (o > 0) { Say(msg + "\n" + Kit.N(o) + " of " + Kit.N(s) + " back", Color.white); C.Sfx.Play("chip2", p); }

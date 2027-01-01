@@ -40,6 +40,11 @@ Versions before 1.0.7 used a plain `.json` wallet, which is no longer read.
 | Press buttons, place bets | Point and pull the trigger |
 | Pick up and throw chips, dice, notes | Hold the trigger on them, let go to throw |
 
+**Without a headset** (the game started with `fpfc`): F8 goes in and out, the mouse looks around, WASD or the arrow keys walk and Shift runs. Left click presses buttons and picks things up, let go to throw. Right click or E daps whoever is in front of you. 1 to 9 are emotes that others can see: wave, clap, point, cheer, dance, floss, shrug, facepalm and bow. Esc or P opens the pause menu.
+A crosshair shows where you point and gets a gold ring on things you can click. It and the view bobbing each have a switch under DESKTOP in the pause menu.
+
+**Your own avatar:** without a headset you see your Beat Saber avatar when you look down. In VR you can turn that on under GRAPHICS in the pause menu, it is off by default.
+
 ## Bloqs
 
 Bloqs are the casino's currency (called Notes before 1.2.0; your balance carries over).
@@ -47,7 +52,7 @@ Bloqs are the casino's currency (called Notes before 1.2.0; your balance carries
 - 10,000 Bloqs arrive once per calendar day.
 - Clearing a map pays 1 Bloq for every good cut, times your combo multiplier: 2x from a combo of 25, 4x from 75, 8x from 200. 8x is the most.
 - Every miss, bad cut or bomb costs 10 Bloqs and drops you back to 1x. A sloppy clear can cost you Bloqs.
-- Failing a map costs 100 Bloqs. You never go below zero. A wallet holds up to 999,999,999,999,999 Bloqs.
+- Failing a map costs 100 Bloqs. You never go below zero. A wallet has no limit, and big amounts are shown short, like 2.5B or 10T. One bet can be up to 999,999,999,999,999.
 - Modifiers that make a map easier pay less, and they stack:
   No Arrows and Zen Mode pay nothing; No Fail costs nothing unless you run out of energy, then the map pays nothing; Slower Song 50%; No Walls 75%; No Bombs 75%.
   Faster Song pays 125% and Super Fast Song 150%. Other harder modifiers pay the normal amount.
@@ -59,7 +64,7 @@ Bloqs are the casino's currency (called Notes before 1.2.0; your balance carries
 ## Games
 
 Blackjack, roulette, baccarat, craps, casino hold'em, three card poker, hi-lo, sic bo, three kinds of slot machine,
-video poker, keno, Note Sweeper (mines), Crash, Big Six wheel, plinko, a derby, coin toss, three cups, dice duel and Bloq-A-Mole. There is also a note toss.
+video poker, keno, Note Sweeper (mines, with a 24 bomb mode that pays x50), Crash, Big Six wheel, plinko, a derby, coin toss, three cups, dice duel and Bloq-A-Mole. There is also a note toss.
 
 **Bloq-A-Mole:** 20 notes pop out of nine holes. Slice each one along its arrow with the saber of its color before it drops. Every note hides a prize from x0.07 to x5.00 of your bet,
 and what you slice adds up. You start at x0.50, and about 5 good cuts win your bet back. A perfect round pays at least x2.00, x2.69 on average. Four bombs pop up too: slice one and the round ends with your whole bet lost.
@@ -133,7 +138,7 @@ The casino's red and blue follow your note colors when you override the default 
 
 Everyone needs the casino mod. Players without it are unaffected.
 
-**Same version only:** you only meet players on the same version of the mod (1.11.0, 1.11.1 and 1.11.2 can meet each other). Each version has its own open lobbies and lobby list, and in the game's own
+**Same version only:** you only meet players on the same version of the mod (1.11.0 to 1.11.3 can meet each other). Each version has its own open lobbies and lobby list, and in the game's own
 lobbies and Multiplayer+ rooms, other versions don't see each other in the casino. 1.6.0 also can't meet anything older. If someone is missing, compare versions first.
 
 | Where you meet | Avatars, names, Bloqs | Each other's games |

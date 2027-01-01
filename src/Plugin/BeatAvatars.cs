@@ -115,7 +115,9 @@ namespace BeatGamesCasino
             void Wear()
             {
                 dress.UpdateAvatarVisual(Unpack(Bare(now))); dress.SetLightColor(Color.white); bool on = (now[0] & 1) != 0 && clothes != null; if (on && suit == null) suit = Suit.On(clothes.transform); if (suit != null) suit.SetActive(on); if (clothes != null) clothes.forceRenderingOff = on;
+                if (own && head != null) foreach (var r in head.GetComponentsInChildren<Renderer>(true)) r.gameObject.layer = Casino.ThirdPerson;
             }
+            bool own; public void Own() { own = true; if (Ready) Wear(); }
             async void Load(BeatAvatars o, Transform hall)
             {
                 GameObject hold = null;

@@ -41,7 +41,7 @@ namespace BeatGamesCasino
             if (Moving || !Set.Multiplayer || remotes.Count == 0) { mine[0].Reset(); mine[1].Reset(); return; } float dt = Time.deltaTime; Vector3 head = HeadLocal(Hall); bool turning = Mathf.Abs(Host.Stick(1).x) > .2f;
             for (int i = 0; i < 2; i++)
             {
-                var h = Host.Palm(i); if (h == null) continue; Vector3 p = Hall.InverseTransformPoint(h.position); if (turning) mine[i].Reset(); mine[i].Tick(p - head, dt);
+                Vector3 p; if (Host.Mouse) { Quaternion way; DeskHand(Host.Head.position, Host.Head.rotation, i, out p, out way); p = Hall.InverseTransformPoint(p); } else { var h = Host.Palm(i); if (h == null) continue; p = Hall.InverseTransformPoint(h.position); } if (turning || Host.Mouse && (i == 0 || !Reaching) /* arms that swing along while walking are no dap */) mine[i].Reset(); mine[i].Tick(p - head, dt);
                 foreach (var r in remotes.Values)
                 {
                     if (!r.Shown) continue; for (int k = 0; k < 2; k++)

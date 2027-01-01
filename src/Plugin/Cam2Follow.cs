@@ -13,12 +13,12 @@ namespace BeatGamesCasino
     internal class Cam2Follow
     {
         const BindingFlags BF = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.FlattenHierarchy;
-        MethodInfo apply, getPos, getRot; Type follow; FieldInfo tPos, tRot; bool looked, on; Vector3 roomPos, lastPos; Quaternion roomRot, lastRot; readonly List<object> smooth = new List<object>();
+        MethodInfo apply, getPos, getRot; Type follow, view; FieldInfo tPos, tRot; bool looked, on; Vector3 roomPos, lastPos; Quaternion roomRot, lastRot; readonly List<object> smooth = new List<object>();
 
         void Look()
         {
             looked = true; var a = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(x => x.GetName().Name == "Camera2"); if (a == null) return;
-            var hook = a.GetType("Camera2.HarmonyPatches.HookRoomAdjust"); follow = a.GetType("Camera2.Middlewares.Smoothfollow"); var tr = a.GetType("Camera2.Utils.Transformer"); if (hook == null) { Plugin.Log.Warn("This Camera2 version is not supported, its cameras will stay in the menu"); return; }
+            var hook = a.GetType("Camera2.HarmonyPatches.HookRoomAdjust"); view = a.GetType("Camera2.Behaviours.Cam2"); follow = a.GetType("Camera2.Middlewares.Smoothfollow"); var tr = a.GetType("Camera2.Utils.Transformer"); if (hook == null) { Plugin.Log.Warn("This Camera2 version is not supported, its cameras will stay in the menu"); return; }
             apply = hook.GetMethod("ApplyCustom", BF); getPos = hook.GetMethod("get_position", BF); getRot = hook.GetMethod("get_rotation", BF); if (tr != null) { tPos = tr.GetField("position", BF); tRot = tr.GetField("rotation", BF); }
             if (apply == null || getPos == null || getRot == null) { apply = null; Plugin.Log.Warn("This Camera2 version is not supported, its cameras will stay in the menu"); } else Plugin.Log.Info("Camera2 found, its cameras will follow into the casino");
         }
@@ -41,6 +41,13 @@ namespace BeatGamesCasino
 
         /// <summary>For FPFC, where the camera moves within its space: only the smoothing has to jump along.</summary>
         public void Shift(Vector3 d) { if (on) Try(() => { foreach (var x in smooth) tPos.SetValue(x, (Vector3)tPos.GetValue(x) + d); }); }
+
+        readonly HashSet<Camera> first = new HashSet<Camera>(); float nextViews;
+        /// <summary>For FPFC: whether this is one of Camera2's first person cameras.</summary>
+        public bool Shows(Camera c)
+        {
+            if (!on || view == null) return false; if (Time.unscaledTime > nextViews) { nextViews = Time.unscaledTime + 1; first.Clear(); try { foreach (var v in UnityEngine.Object.FindObjectsOfType(view)) { var s = Get(v, "settings"); var k = Get(v, "UCamera") as Camera; object type = Get(s, "type"); if (k != null && type != null && type.ToString() == "FirstPerson") first.Add(k); } } catch (Exception e) { view = null; Plugin.Log.Warn("Camera2's cameras could not be read: " + e.Message); } } return first.Contains(c);
+        }
 
         void Carry(Transform space)
         {
